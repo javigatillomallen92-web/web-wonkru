@@ -1,0 +1,77 @@
+---
+import negocio from "../data/negocio.json";
+const wa = `https://wa.me/${negocio.whatsapp}?text=${encodeURIComponent(negocio.mensajePrueba)}`;
+---
+<section class="hero">
+  <h1>
+    <span class="hero-ante">Box de cross training en Utebo, Zaragoza</span>
+    <span class="hero-eslogan">Stronger <span class="cobre">than vinegar.</span></span>
+  </h1>
+  <p class="hero-sub">
+    Cross training y entrenamiento funcional con coaches, <strong>grupos de máximo 15</strong> y una programación que tiene sentido.
+  </p>
+  <div class="botones">
+    <a class="boton boton-principal" href={wa} rel="noopener">Reserva tu clase de prueba <span aria-hidden="true">→</span></a>
+    <a class="boton boton-secundario" href="#horario">Ver horario</a>
+  </div>
+  <ul class="datos">
+    <li><b>24/7</b><span>Acceso con huella</span></li>
+    <li><b>15</b><span>Máximo por clase de Cross</span></li>
+    <li><b>DEKA</b><span>Center oficial</span></li>
+    <li><b>DEA</b><span>Centro cardioprotegido</span></li>
+  </ul>
+</section>
+
+<style>
+  .hero {
+    max-width: var(--ancho);
+    margin: 0 auto;
+    min-height: calc(100svh - 65px);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 48px var(--pad) 40px;
+  }
+  h1 { font-weight: inherit; }
+  .hero-ante {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--cemento-claro);
+    margin-bottom: 16px;
+  }
+  .hero-ante::before { content: ""; width: 28px; height: 1px; background: var(--cobre); flex: none; }
+  @media (max-width: 559px) { .hero-ante { letter-spacing: 0.14em; font-size: 11px; } }
+  .hero-eslogan {
+    display: block;
+    font-family: var(--titulos);
+    font-weight: 900;
+    text-transform: uppercase;
+    line-height: 0.86;
+    font-size: clamp(64px, 18vw, 190px);
+    text-shadow: 0 4px 40px rgba(0, 0, 0, 0.6);
+  }
+  .cobre { display: block; color: var(--cobre); }
+  .hero-sub { margin-top: 20px; max-width: 36ch; font-size: clamp(16px, 1.6vw, 19px); color: var(--cemento-claro); }
+  .hero-sub strong { color: var(--crema); font-weight: 600; }
+  .datos {
+    list-style: none;
+    margin-top: 40px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--linea);
+    border: 1px solid var(--linea);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .datos li { background: rgba(18, 14, 11, 0.78); padding: 14px 16px; }
+  .datos b { display: block; font-family: var(--titulos); font-weight: 900; font-size: 30px; line-height: 1.1; }
+  .datos span { font-size: 13px; color: var(--cemento); }
+  @media (min-width: 900px) {
+    .datos { grid-template-columns: repeat(4, 1fr); max-width: 900px; }
+  }
+</style>

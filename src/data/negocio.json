@@ -1,0 +1,22 @@
+{
+  "nombre": "Wonkru Training Box",
+  "eslogan": "Stronger than vinegar",
+  "direccion": {
+    "calle": "Calle Dinamarca 74, nave 5",
+    "zona": "Polígono La Casaza",
+    "cp": "50180",
+    "localidad": "Utebo",
+    "provincia": "Zaragoza",
+    "pais": "ES"
+  },
+  "telefono": "+34628319570",
+  "telefonoVisible": "628 319 570",
+  "whatsapp": "34628319570",
+  "mensajePrueba": "Hola, quiero reservar una clase de prueba en Wonkru",
+  "email": "[PENDIENTE]",
+  "horarioAtencion": "Lunes a viernes, de 9:30 a 12:00 y de 17:00 a 21:30",
+  "instagram": "https://www.instagram.com/wonkrutrainingbox/",
+  "instagramUsuario": "@wonkrutrainingbox",
+  "facebook": "https://www.facebook.com/WonkruTrainingBox",
+  "wodbuster": "https://wonkru.wodbuster.com/"
+}

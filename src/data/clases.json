@@ -1,0 +1,123 @@
+[
+  {
+    "slug": "cross-training",
+    "nombre": "Cross Training",
+    "color": "#6fa77a",
+    "resumen": "Fuerza, resistencia y trabajo metabólico. Cada día, un estímulo distinto.",
+    "descripcion": "La clase principal del box. Sesiones completas guiadas por coach, con programación semanal: Weightlifting los lunes y miércoles, Gymnastics los martes y jueves y Conditioning los viernes.",
+    "paraQuien": "Para cualquiera que quiera mejorar su forma física global. Adaptamos cada ejercicio a tu nivel.",
+    "duracion": "[PENDIENTE]",
+    "nivel": "Todos los niveles",
+    "plazas": "Máx. 15 personas"
+  },
+  {
+    "slug": "tone",
+    "nombre": "TONE",
+    "color": "#9a82c9",
+    "resumen": "Fuerza guiada e iniciación.",
+    "descripcion": "Trabajo de fuerza controlado y tonificación muscular, con el coach cuidando la técnica en cada movimiento.",
+    "paraQuien": "Ideal si estás empezando o si quieres ganar fuerza y mejorar tu composición corporal sin prisas.",
+    "duracion": "[PENDIENTE]",
+    "nivel": "Iniciación",
+    "plazas": "[PENDIENTE]"
+  },
+  {
+    "slug": "hybrid",
+    "nombre": "HYBRID",
+    "color": "#5c9bc9",
+    "resumen": "30 minutos por estaciones.",
+    "descripcion": "Circuito por estaciones con mucho componente cardiovascular y metabólico, para ganar resistencia y capacidad aeróbica.",
+    "paraQuien": "Para quien quiere mejorar su resistencia en una sesión corta e intensa.",
+    "duracion": "30 min",
+    "nivel": "[PENDIENTE]",
+    "plazas": "[PENDIENTE]"
+  },
+  {
+    "slug": "mobility",
+    "nombre": "Mobility",
+    "color": "#d497bb",
+    "resumen": "Movilidad, flexibilidad y prevención.",
+    "descripcion": "Sesiones dedicadas a la movilidad y la flexibilidad para prevenir lesiones: la base para progresar en cualquier disciplina.",
+    "paraQuien": "Para todos, como complemento a cualquier otra clase.",
+    "duracion": "45 min",
+    "nivel": "Todos los niveles",
+    "plazas": "[PENDIENTE]"
+  },
+  {
+    "slug": "strongman",
+    "nombre": "Strongman",
+    "color": "#b3ada3",
+    "resumen": "Fuerza máxima en grupos de 8.",
+    "descripcion": "Clases centradas en fuerza máxima y potencia, con progresiones para mejorar tus levantamientos.",
+    "paraQuien": "Para quien quiere ganar fuerza de verdad, con técnica y en grupo reducido.",
+    "duracion": "60 min",
+    "nivel": "[PENDIENTE]",
+    "plazas": "Máx. 8 personas"
+  },
+  {
+    "slug": "halterofilia",
+    "nombre": "Halterofilia",
+    "color": "#db9157",
+    "resumen": "Técnica de Clean, Snatch y Jerk.",
+    "descripcion": "Sesiones técnicas de levantamiento olímpico para mejorar técnica, potencia y coordinación en Clean, Snatch y Jerk.",
+    "paraQuien": "Para quien quiere pulir sus levantamientos olímpicos.",
+    "duracion": "[PENDIENTE]",
+    "nivel": "[PENDIENTE]",
+    "plazas": "[PENDIENTE]"
+  },
+  {
+    "slug": "gymnastics",
+    "nombre": "Gymnastics",
+    "color": "#d9bc5c",
+    "resumen": "Habilidades gimnásticas.",
+    "descripcion": "Clase específica para desarrollar habilidades como dominadas, toes to bar, handstand o muscle up.",
+    "paraQuien": "Para quien quiere desbloquear y mejorar sus movimientos gimnásticos.",
+    "duracion": "[PENDIENTE]",
+    "nivel": "[PENDIENTE]",
+    "plazas": "[PENDIENTE]"
+  },
+  {
+    "slug": "competitors",
+    "nombre": "Competitors",
+    "color": "#bf6ba8",
+    "resumen": "Preparación para competir.",
+    "descripcion": "Trabajamos con WODs reales de competición: analizamos cada entrenamiento, planificamos la estrategia y practicamos las transiciones.",
+    "paraQuien": "Para atletas que quieren llevar su rendimiento al siguiente nivel y competir con seguridad.",
+    "duracion": "[PENDIENTE]",
+    "nivel": "Avanzado",
+    "plazas": "[PENDIENTE]"
+  },
+  {
+    "slug": "deka",
+    "nombre": "DEKA Training",
+    "color": "#b0623f",
+    "resumen": "Somos DEKA Center.",
+    "descripcion": "Entrenamiento específico para preparar las competiciones DEKA: resistencia, potencia y eficiencia en cada estación.",
+    "paraQuien": "Para quien quiere preparar una DEKA o entrenar con ese formato.",
+    "duracion": "[PENDIENTE]",
+    "nivel": "[PENDIENTE]",
+    "plazas": "[PENDIENTE]"
+  },
+  {
+    "slug": "hero-wod",
+    "nombre": "Hero WOD",
+    "color": "#d2464f",
+    "resumen": "Sesiones especiales en equipo.",
+    "descripcion": "Entrenamientos grupales inspirados en los Hero WODs. Exigentes, pero sobre todo divertidos: aquí se suda en equipo.",
+    "paraQuien": "Para todo el box. Se viene a compartir esfuerzo y a disfrutar del ambiente.",
+    "duracion": "[PENDIENTE]",
+    "nivel": "Todos los niveles",
+    "plazas": "[PENDIENTE]"
+  },
+  {
+    "slug": "open-box",
+    "nombre": "Open Box",
+    "color": "#8f8a83",
+    "resumen": "Entreno libre, 24/7 con huella.",
+    "descripcion": "Horario libre para seguir tu propia programación o trabajar habilidades concretas. Acceso 24/7 con huella; los fines de semana no hay clases, pero el box sigue abierto.",
+    "paraQuien": "Para socios que quieren entrenar por su cuenta.",
+    "duracion": "Libre",
+    "nivel": "Socios",
+    "plazas": "[PENDIENTE]"
+  }
+]
