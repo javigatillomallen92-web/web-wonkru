@@ -83,6 +83,13 @@ header.top .btn{margin-left:auto;padding:.55em 1.1em;font-size:.88rem}
 .typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
 @keyframes b{0%,80%,100%{opacity:.25}40%{opacity:1}}
 [hidden]{display:none!important}
+.chat-head .cerrar{display:none;margin-left:auto;background:transparent;border:0;color:var(--ink);font-size:1.4rem;line-height:1;padding:6px 10px;cursor:pointer}
+@media (max-width:900px){
+  html.chat-on,html.chat-on body{overflow:hidden;height:100%}
+  html.chat-on .chat{position:fixed;left:0;right:0;top:0;height:100%;min-height:0;border-radius:0;border:0;z-index:60;margin:0;will-change:transform}
+  html.chat-on .chat-head .cerrar{display:block}
+  html.chat-on .cookies{display:none}
+}
 .sugs{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}
 .sugs button{border:1px solid #4a4a46;background:transparent;color:var(--ink);font:500 .85rem var(--body);padding:.45em .9em;border-radius:999px;cursor:pointer}
 .sugs button:hover{border-color:var(--sage)}
@@ -137,6 +144,7 @@ footer nav{display:flex;gap:18px;margin-left:auto}
     <div class="chat-head">
       <img src="cat-badge.webp" alt="">
       <div><b>Javi · Wonkru</b><small>Contesta al momento</small></div>
+      <button type="button" class="cerrar" id="cerrar" aria-label="Cerrar chat">✕</button>
     </div>
     <div class="msgs" id="msgs" role="log" aria-live="polite"></div>
     <div class="sugs" id="sugs">
@@ -257,6 +265,30 @@ footer nav{display:flex;gap:18px;margin-left:auto}
       pintar("bot", "No me llega bien la conexión. Prueba otra vez o escríbeme por WhatsApp: " + WHATSAPP);
     } finally { ocupado = false; boton.disabled = false; if (!tactil || document.activeElement === texto) texto.focus({ preventScroll: true }); }
   }
+
+  // Móvil: al usar el chat se abre a pantalla completa y se ajusta al teclado (como una app de mensajes)
+  const chat = document.getElementById("chat");
+  const movil = () => matchMedia("(max-width:900px)").matches;
+  const vv = window.visualViewport;
+  function ajustar() {
+    if (!document.documentElement.classList.contains("chat-on")) return;
+    if (vv) { chat.style.height = vv.height + "px"; chat.style.transform = "translateY(" + vv.offsetTop + "px)"; }
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+  function abrirChat() {
+    if (!movil() || document.documentElement.classList.contains("chat-on")) return;
+    document.documentElement.classList.add("chat-on");
+    ajustar(); setTimeout(ajustar, 300);
+  }
+  function cerrarChat() {
+    document.documentElement.classList.remove("chat-on");
+    chat.style.height = ""; chat.style.transform = ""; texto.blur();
+    chat.scrollIntoView({ block: "start" });
+  }
+  if (vv) { vv.addEventListener("resize", ajustar); vv.addEventListener("scroll", ajustar); }
+  texto.addEventListener("focus", abrirChat);
+  sugs.addEventListener("click", abrirChat);
+  document.getElementById("cerrar").addEventListener("click", cerrarChat);
 
   // Que tocar "enviar" no quite el foco al cuadro de texto (si no, el teclado se cierra y la página salta)
   boton.addEventListener("pointerdown", (e) => { if (document.activeElement === texto) e.preventDefault(); });
