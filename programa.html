@@ -63,7 +63,7 @@ header.top .btn{margin-left:auto;padding:.55em 1.1em;font-size:.88rem}
 .hero li::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--sage);margin-top:.55em;flex:none}
 .hero .foto{margin-top:30px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
 .hero .foto img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
-@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero .foto{display:none}}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero .foto{display:none}.chat{position:relative;top:auto;height:72vh;height:72dvh;min-height:420px}}
 
 /* chat */
 .chat{background:var(--surface);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;height:min(640px,78vh);min-height:460px;overflow:hidden;position:sticky;top:76px}
@@ -82,6 +82,7 @@ header.top .btn{margin-left:auto;padding:.55em 1.1em;font-size:.88rem}
 .typing span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--muted);margin-right:3px;animation:b 1s infinite}
 .typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
 @keyframes b{0%,80%,100%{opacity:.25}40%{opacity:1}}
+[hidden]{display:none!important}
 .sugs{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}
 .sugs button{border:1px solid #4a4a46;background:transparent;color:var(--ink);font:500 .85rem var(--body);padding:.45em .9em;border-radius:999px;cursor:pointer}
 .sugs button:hover{border-color:var(--sage)}
@@ -232,6 +233,8 @@ footer nav{display:flex;gap:18px;margin-left:auto}
   else pintar("bot", saludo);
 
   let ocupado = false;
+  const tactil = matchMedia("(pointer: coarse)").matches;
+  const quitarSugs = () => { sugs.hidden = true; };
   async function enviar(t) {
     t = t.trim(); if (!t || ocupado) return;
     ocupado = true; boton.disabled = true; sugs.hidden = true;
@@ -252,12 +255,16 @@ footer nav{display:flex;gap:18px;margin-left:auto}
     } catch {
       esc.remove();
       pintar("bot", "No me llega bien la conexión. Prueba otra vez o escríbeme por WhatsApp: " + WHATSAPP);
-    } finally { ocupado = false; boton.disabled = false; texto.focus(); }
+    } finally { ocupado = false; boton.disabled = false; if (!tactil) texto.focus({ preventScroll: true }); }
   }
 
   form.addEventListener("submit", (e) => { e.preventDefault(); const t = texto.value; texto.value = ""; texto.style.height = ""; enviar(t); });
   texto.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
-  texto.addEventListener("input", () => { texto.style.height = "auto"; texto.style.height = Math.min(texto.scrollHeight, 120) + "px"; });
+  texto.addEventListener("input", () => {
+    if (texto.value.trim()) quitarSugs();
+    texto.style.height = "";
+    if (texto.scrollHeight > texto.clientHeight) texto.style.height = Math.min(texto.scrollHeight, 120) + "px";
+  });
   sugs.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => enviar(b.textContent)));
 
   // Formulario corto
