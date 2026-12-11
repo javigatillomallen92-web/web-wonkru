@@ -10,7 +10,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
-<!-- Píxel de Meta: cuando Javi tenga el ID del píxel, pegar aquí el código que da el Administrador de eventos. -->
+<style>
+.cookies{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;max-width:560px;margin:0 auto;background:#1C1C1B;border:1px solid #2A2A28;border-radius:16px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:.9rem;line-height:1.45;color:#F2EEE6}
+.cookies p{margin:0 0 12px}
+.cookies a{color:#BFCD96}
+.cookies .b{display:flex;gap:10px;flex-wrap:wrap}
+.cookies button{font:600 .9rem "Figtree",Arial,sans-serif;border-radius:999px;padding:.6em 1.2em;cursor:pointer;border:1px solid #BFCD96}
+.cookies .si{background:#BFCD96;color:#0A0A0A}
+.cookies .no{background:transparent;color:#F2EEE6;border-color:#4a4a46}
+</style>
 <style>
 :root{
   color-scheme:dark;
@@ -270,6 +278,26 @@ footer nav{display:flex;gap:18px;margin-left:auto}
       if (window.fbq) fbq("track", "Lead");
     } catch { alert("No se ha podido enviar. Escríbeme por WhatsApp al 628 319 570"); b.disabled = false; }
   });
+})();
+</script>
+<div class="cookies" id="cookies" hidden role="dialog" aria-label="Cookies">
+  <p>Usamos el píxel de Meta (Facebook e Instagram) para saber si nuestros anuncios funcionan. Solo se activa si lo aceptas. <a href="cookies.html" target="_blank">Más información</a></p>
+  <div class="b"><button type="button" class="si" id="ck-si">Aceptar</button><button type="button" class="no" id="ck-no">Rechazar</button></div>
+</div>
+<script>
+(() => {
+  const PIXEL = "1258599577837451";
+  function cargarPixel() {
+    if (window.fbq) return;
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq("init", PIXEL); fbq("track", "PageView");
+  }
+  const caja = document.getElementById("cookies");
+  const elegido = localStorage.getItem("wk_cookies");
+  if (elegido === "si") cargarPixel();
+  else if (!elegido) caja.hidden = false;
+  document.getElementById("ck-si").onclick = () => { localStorage.setItem("wk_cookies", "si"); caja.hidden = true; cargarPixel(); };
+  document.getElementById("ck-no").onclick = () => { localStorage.setItem("wk_cookies", "no"); caja.hidden = true; };
 })();
 </script>
 </body>
