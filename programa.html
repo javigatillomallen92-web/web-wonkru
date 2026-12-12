@@ -240,7 +240,7 @@ footer nav{display:flex;gap:18px;margin-left:auto}
   // Meta: un solo evento Lead por persona (chat o formulario). fbq solo existe si ha aceptado las cookies
   function marcarLead(via) {
     try {
-      if (localStorage.getItem("wk_lead")) return;
+      if (localStorage.getItem("wk_lead") || localStorage.getItem("wk_cookies") !== "si") return;
       if (window.fbq) { fbq("track", "Lead", { content_name: via }); localStorage.setItem("wk_lead", via); }
     } catch {}
   }
@@ -261,7 +261,6 @@ footer nav{display:flex;gap:18px;margin-left:auto}
     ocupado = true; boton.disabled = true; sugs.hidden = true;
     if (!historial.length) guardar("bot", saludo);
     pintar("yo", t); guardar("yo", t);
-    if (/(?:\+?34[\s.-]?)?[67](?:[\s.-]?\d){8}/.test(t)) marcarLead("chat");
     const esc = document.createElement("div"); esc.className = "typing"; esc.innerHTML = "<span></span><span></span><span></span>";
     msgs.appendChild(esc); msgs.scrollTop = msgs.scrollHeight;
     try {
@@ -272,7 +271,10 @@ footer nav{display:flex;gap:18px;margin-left:auto}
       });
       const j = await r.json().catch(() => ({}));
       esc.remove();
-      if (j.respuesta) { pintar("bot", j.respuesta); guardar("bot", j.respuesta); }
+      if (j.respuesta) {
+        pintar("bot", j.respuesta); guardar("bot", j.respuesta);
+        if (r.ok && /(?:\+?34[\s.-]?)?[67](?:[\s.-]?\d){8}/.test(t)) marcarLead("chat");
+      }
       else if (j.error && r.status === 429) pintar("bot", j.error);
       else pintar("bot", "Uy, se me ha colgado esto. Prueba otra vez en un momento o escríbeme por WhatsApp: " + WHATSAPP);
     } catch {
