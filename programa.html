@@ -79,6 +79,7 @@ header.top .btn{margin-left:auto;padding:.55em 1.1em;font-size:.88rem}
 .msg.yo{background:var(--sage);color:var(--sage-ink);align-self:flex-end;border-bottom-right-radius:4px}
 .msg a{color:inherit;font-weight:600}
 .msg.bot a.pago{display:inline-block;margin-top:6px;background:var(--sage);color:var(--sage-ink);padding:.45em 1em;border-radius:999px;text-decoration:none}
+.msg.bot .pago-caducado{display:inline-block;margin-top:6px;padding:.45em 1em;border-radius:999px;border:1px dashed currentColor;opacity:.7}
 .typing{align-self:flex-start;color:var(--muted);font-size:.9rem;padding:4px 6px}
 .typing span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--muted);margin-right:3px;animation:b 1s infinite}
 .typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
@@ -222,20 +223,23 @@ footer nav{display:flex;gap:18px;margin-left:auto}
   const boton = form.querySelector("button");
 
   const escapar = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  function enlazar(s) {
+  // El enlace de pago solo vale 24 h: pasado ese plazo el hueco se libera y hay que pedir otro
+  const VIDA_PAGO_MS = 24 * 3600000;
+  function enlazar(s, cuando) {
     return escapar(s).replace(/https:\/\/[^\s<]+/g, (u) => {
       const limpio = u.replace(/[).,!?]+$/, ""); const resto = u.slice(limpio.length);
       const pago = limpio.startsWith("https://buy.stripe.com/");
+      if (pago && !(cuando && Date.now() - cuando < VIDA_PAGO_MS)) return `<span class="pago-caducado">Enlace de pago caducado: pídeme otro hueco</span>${resto}`;
       return `<a href="${limpio}" target="_blank" rel="noopener"${pago ? ' class="pago"' : ""}>${pago ? "Pagar reserva (30 €)" : limpio}</a>${resto}`;
     });
   }
-  function pintar(rol, t) {
+  function pintar(rol, t, cuando = Date.now()) {
     const d = document.createElement("div");
     d.className = "msg " + (rol === "yo" ? "yo" : "bot");
-    d.innerHTML = rol === "yo" ? escapar(t) : enlazar(t);
+    d.innerHTML = rol === "yo" ? escapar(t) : enlazar(t, cuando);
     msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
   }
-  function guardar(rol, t) { historial.push([rol, t]); localStorage.setItem("wk_chat", JSON.stringify(historial.slice(-80))); }
+  function guardar(rol, t) { historial.push([rol, t, Date.now()]); localStorage.setItem("wk_chat", JSON.stringify(historial.slice(-80))); }
 
   // Meta: un solo evento Lead por persona (chat o formulario). fbq solo existe si ha aceptado las cookies
   function marcarLead(via) {
@@ -250,7 +254,7 @@ footer nav{display:flex;gap:18px;margin-left:auto}
   });
 
   const saludo = "Hola!!! Soy Javi, de Wonkru 💪\nCuéntame, qué te gustaría conseguir?";
-  if (historial.length) { historial.forEach(([r, t]) => pintar(r, t)); sugs.hidden = true; }
+  if (historial.length) { historial.forEach(([r, t, cuando]) => pintar(r, t, cuando || 0)); sugs.hidden = true; }
   else pintar("bot", saludo);
 
   let ocupado = false;
