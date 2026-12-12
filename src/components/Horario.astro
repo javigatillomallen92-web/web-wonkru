@@ -1,0 +1,175 @@
+---
+import horario from "../data/horario.json";
+import clases from "../data/clases.json";
+
+type Franja = { hora: string } & Record<string, string[] | string>;
+const porSlug = Object.fromEntries(clases.map((c) => [c.slug, c]));
+const franjas = horario.franjas as Franja[];
+const sesiones = (f: Franja, dia: string) => ((f[dia] as string[] | undefined) ?? []).filter((s) => porSlug[s]);
+
+// Solo las clases que aparecen en el horario, en el orden de clases.json
+const enHorario = new Set(franjas.flatMap((f) => horario.dias.flatMap((d) => sesiones(f, d.id))));
+const filtros = clases.filter((c) => enHorario.has(c.slug));
+
+const porDia = horario.dias.map((d) => ({
+  ...d,
+  items: franjas.flatMap((f) => sesiones(f, d.id).map((s) => ({ hora: f.hora, clase: porSlug[s] }))),
+}));
+---
+<section class="seccion" id="horario" aria-labelledby="horario-titulo">
+  <p class="antetitulo">Semana tipo</p>
+  <h2 class="titulo" id="horario-titulo">Horario</h2>
+  <p class="entradilla">Filtra por clase o elige el día. Los fines de semana no hay clases, pero el box está abierto (open box) con tu huella.</p>
+
+  <div class="filtros" role="group" aria-label="Filtrar por clase">
+    <button type="button" class="filtro" data-filtro="todas" aria-pressed="true">Todas</button>
+    {filtros.map((c) => (
+      <button type="button" class="filtro" data-filtro={c.slug} aria-pressed="false" style={`--c: ${c.color}`}>
+        <i class="punto" aria-hidden="true"></i>{c.nombre}
+      </button>
+    ))}
+  </div>
+
+  <!-- Móvil: un día cada vez -->
+  <div class="movil">
+    <div class="pestanas" role="tablist" aria-label="Día de la semana">
+      {porDia.map((d, i) => (
+        <button type="button" role="tab" class="pestana" id={`tab-${d.id}`} aria-controls={`dia-${d.id}`} aria-selected={i === 0 ? "true" : "false"} data-dia={d.id}>
+          {d.nombre.slice(0, 3)}
+        </button>
+      ))}
+    </div>
+    {porDia.map((d) => (
+      <section class="dia" id={`dia-${d.id}`} role="tabpanel" aria-labelledby={`tab-${d.id}`} data-dia={d.id}>
+        <h3 class="dia-nombre">{d.nombre}</h3>
+        <ul class="lista">
+          {d.items.map((it) => (
+            <li class="sesion" data-clase={it.clase.slug} style={`--c: ${it.clase.color}`}>
+              <time>{it.hora}</time>
+              <span class="sesion-nombre"><i class="punto" aria-hidden="true"></i>{it.clase.nombre}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="vacio" hidden>No hay sesiones de esta clase este día.</p>
+      </section>
+    ))}
+  </div>
+
+  <!-- Escritorio: tabla semanal -->
+  <div class="escritorio">
+    <table class="tabla">
+      <caption class="visualmente-oculto">Horario semanal de clases de Wonkru Training Box</caption>
+      <thead>
+        <tr>
+          <th scope="col"><span class="visualmente-oculto">Hora</span></th>
+          {horario.dias.map((d) => <th scope="col">{d.nombre}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {franjas.map((f) => (
+          <tr>
+            <th scope="row">{f.hora}</th>
+            {horario.dias.map((d) => (
+              <td>
+                {sesiones(f, d.id).map((s) => (
+                  <span class="chip" data-clase={s} style={`--c: ${porSlug[s].color}`}>{porSlug[s].nombre}</span>
+                ))}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+  const raiz = document.getElementById("horario")!;
+  raiz.classList.add("con-js");
+
+  // Filtro por clase
+  const botones = raiz.querySelectorAll<HTMLButtonElement>(".filtro");
+  const aplicar = (filtro: string) => {
+    botones.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filtro === filtro)));
+    raiz.querySelectorAll<HTMLElement>("[data-clase]").forEach((el) => {
+      el.hidden = filtro !== "todas" && el.dataset.clase !== filtro;
+    });
+    raiz.querySelectorAll<HTMLElement>(".dia").forEach((dia) => {
+      const visibles = dia.querySelectorAll(".sesion:not([hidden])").length;
+      dia.querySelector<HTMLElement>(".vacio")!.hidden = visibles > 0;
+    });
+  };
+  botones.forEach((b) => b.addEventListener("click", () => aplicar(b.dataset.filtro!)));
+
+  // Pestañas de día (móvil). Empieza en el día de hoy; domingo muestra el lunes.
+  const pestanas = raiz.querySelectorAll<HTMLButtonElement>(".pestana");
+  const dias = raiz.querySelectorAll<HTMLElement>(".dia");
+  const mostrar = (id: string) => {
+    pestanas.forEach((p) => p.setAttribute("aria-selected", String(p.dataset.dia === id)));
+    dias.forEach((d) => (d.hidden = d.dataset.dia !== id));
+  };
+  pestanas.forEach((p) => p.addEventListener("click", () => mostrar(p.dataset.dia!)));
+  const hoy = ["lunes", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"][new Date().getDay()];
+  mostrar(hoy);
+</script>
+
+<style>
+  .filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+  .filtro {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 40px; padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--c, var(--crema)) 40%, transparent);
+    background: rgba(18, 14, 11, 0.6);
+    color: var(--cemento-claro);
+    font: 600 13px var(--texto);
+    cursor: pointer;
+  }
+  .filtro[aria-pressed="true"] { border-color: var(--c, var(--crema)); color: var(--crema); background: color-mix(in srgb, var(--c, var(--crema)) 16%, rgba(18, 14, 11, 0.8)); }
+  .punto { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+
+  .movil { margin-top: 24px; }
+  .pestanas { display: none; }
+  #horario.con-js .pestanas { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 4px; border: 1px solid var(--linea); border-radius: 999px; background: rgba(18, 14, 11, 0.7); }
+  .pestana { min-height: 40px; border: 0; border-radius: 999px; background: transparent; color: var(--cemento-claro); font: 600 14px var(--texto); cursor: pointer; }
+  .pestana[aria-selected="true"] { background: var(--crema); color: var(--espresso); }
+  .dia { margin-top: 18px; }
+  #horario.con-js .dia-nombre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .dia-nombre { font-family: var(--titulos); font-weight: 900; font-size: 26px; text-transform: uppercase; margin: 24px 0 8px; }
+  .lista { list-style: none; display: grid; gap: 8px; }
+  .sesion {
+    display: flex; align-items: center; gap: 16px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--tarjeta);
+    border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
+  }
+  .sesion time { font-family: var(--titulos); font-weight: 700; font-size: 22px; min-width: 56px; }
+  .sesion-nombre { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .sesion[data-clase="open-box"] { opacity: 0.7; }
+  .vacio { padding: 16px; color: var(--cemento); }
+
+  .escritorio { display: none; }
+  @media (min-width: 900px) {
+    .movil { display: none; }
+    .escritorio { display: block; margin-top: 28px; }
+  }
+  .tabla { width: 100%; border-collapse: separate; border-spacing: 6px; table-layout: fixed; }
+  .tabla th { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cemento); font-weight: 600; padding: 6px; text-align: left; }
+  .tabla tbody th { font-family: var(--titulos); font-size: 22px; letter-spacing: 0; color: var(--crema); width: 72px; vertical-align: top; padding-top: 10px; }
+  .tabla td { vertical-align: top; padding: 6px; border-radius: 10px; background: rgba(18, 14, 11, 0.55); min-height: 44px; }
+  .chip {
+    display: block;
+    padding: 6px 10px;
+    margin-bottom: 4px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid color-mix(in srgb, var(--c) 50%, transparent);
+    border-left: 3px solid var(--c);
+    background: rgba(24, 18, 14, 0.85);
+  }
+  .chip:last-child { margin-bottom: 0; }
+  .chip[data-clase="open-box"] { font-weight: 500; color: var(--cemento-claro); }
+  .visualmente-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>

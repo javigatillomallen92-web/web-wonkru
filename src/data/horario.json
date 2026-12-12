@@ -1,0 +1,64 @@
+{
+  "_comoEditar": "Cada franja tiene una hora y, por día, la lista de clases (usa el 'slug' de src/data/clases.json). Deja la lista vacía o borra el día si no hay clase.",
+  "dias": [
+    { "id": "lunes", "nombre": "Lunes" },
+    { "id": "martes", "nombre": "Martes" },
+    { "id": "miercoles", "nombre": "Miércoles" },
+    { "id": "jueves", "nombre": "Jueves" },
+    { "id": "viernes", "nombre": "Viernes" },
+    { "id": "sabado", "nombre": "Sábado" }
+  ],
+  "franjas": [
+    {
+      "hora": "09:30",
+      "lunes": ["cross-training", "open-box"],
+      "martes": ["cross-training", "open-box"],
+      "miercoles": ["hybrid", "open-box"],
+      "jueves": ["cross-training", "open-box"],
+      "viernes": ["cross-training", "open-box"]
+    },
+    {
+      "hora": "10:30",
+      "lunes": ["tone", "open-box"],
+      "martes": ["tone", "open-box"],
+      "miercoles": ["cross-training", "open-box"],
+      "jueves": ["mobility", "open-box"],
+      "viernes": ["tone", "open-box"]
+    },
+    {
+      "hora": "11:00",
+      "sabado": ["hero-wod"]
+    },
+    {
+      "hora": "17:00",
+      "lunes": ["cross-training", "open-box"],
+      "martes": ["cross-training", "open-box"],
+      "miercoles": ["cross-training", "open-box"],
+      "jueves": ["hybrid", "open-box"],
+      "viernes": ["cross-training", "open-box"]
+    },
+    {
+      "hora": "18:15",
+      "lunes": ["cross-training", "tone"],
+      "martes": ["cross-training", "open-box"],
+      "miercoles": ["hybrid", "halterofilia"],
+      "jueves": ["mobility", "tone"],
+      "viernes": ["deka", "open-box"]
+    },
+    {
+      "hora": "19:30",
+      "lunes": ["hybrid", "gymnastics"],
+      "martes": ["strongman", "tone"],
+      "miercoles": ["cross-training", "open-box"],
+      "jueves": ["cross-training", "open-box"],
+      "viernes": ["competitors", "open-box"]
+    },
+    {
+      "hora": "20:45",
+      "lunes": ["cross-training", "open-box"],
+      "martes": ["cross-training", "open-box"],
+      "miercoles": ["cross-training", "open-box"],
+      "jueves": ["cross-training", "open-box"]
+    }
+  ]
+}

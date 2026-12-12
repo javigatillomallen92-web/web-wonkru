@@ -1,0 +1,103 @@
+---
+import clases from "../data/clases.json";
+import negocio from "../data/negocio.json";
+import ClaseDetalle from "./ClaseDetalle.astro";
+const wa = `https://wa.me/${negocio.whatsapp}?text=${encodeURIComponent(negocio.mensajePrueba)}`;
+---
+<section class="seccion" id="clases" aria-labelledby="clases-titulo">
+  <p class="antetitulo">Entrenamientos</p>
+  <h2 class="titulo" id="clases-titulo">Clases</h2>
+  <p class="entradilla">Diez formas de entrenar con coach, para objetivos y niveles distintos. Toca una clase para ver de qué va.</p>
+
+  <ul class="tarjetas">
+    {clases.map((c) => (
+      <li>
+        <a class="tarjeta" href={`/clases/${c.slug}/`} data-clase={c.slug} style={`--c: ${c.color}`}>
+          <span class="tarjeta-nombre"><i class="punto" aria-hidden="true"></i>{c.nombre}</span>
+          <span class="tarjeta-resumen">{c.resumen}</span>
+          <span class="tarjeta-mas" aria-hidden="true">Ver clase →</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  {clases.map((c) => (
+    <dialog class="modal" id={`modal-${c.slug}`} aria-labelledby={`modal-${c.slug}-titulo`} style={`--c: ${c.color}`}>
+      <div class="modal-caja">
+        <form method="dialog"><button class="modal-cerrar" aria-label="Cerrar">×</button></form>
+        <p class="modal-ante"><i class="punto" aria-hidden="true"></i>Clase</p>
+        <h2 class="modal-titulo" id={`modal-${c.slug}-titulo`}>{c.nombre}</h2>
+        <ClaseDetalle clase={c} />
+        <div class="botones">
+          <a class="boton boton-principal" href={wa} rel="noopener">Reserva tu clase de prueba</a>
+          <a class="boton boton-secundario" href="#horario" data-cerrar>Ver horario</a>
+        </div>
+      </div>
+    </dialog>
+  ))}
+</section>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>(".tarjeta[data-clase]").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      const d = document.getElementById(`modal-${a.dataset.clase}`) as HTMLDialogElement | null;
+      if (!d || typeof d.showModal !== "function") return;
+      e.preventDefault();
+      d.showModal();
+    });
+  });
+  document.querySelectorAll<HTMLDialogElement>("dialog.modal").forEach((d) => {
+    // cerrar al tocar fuera de la caja
+    d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+    d.querySelector("[data-cerrar]")?.addEventListener("click", () => d.close());
+  });
+</script>
+
+<style>
+  .tarjetas { list-style: none; margin-top: 36px; display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 600px) { .tarjetas { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1000px) { .tarjetas { grid-template-columns: repeat(3, 1fr); } }
+
+  .tarjeta {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px 20px 18px;
+    text-decoration: none;
+    background: var(--tarjeta);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+    border-radius: 16px;
+    transition: border-color 0.2s, transform 0.2s, background 0.2s;
+  }
+  .tarjeta:hover, .tarjeta:focus-visible {
+    border-color: var(--c);
+    background: rgba(28, 21, 16, 0.86);
+    transform: translateY(-2px);
+  }
+  .tarjeta-nombre { display: flex; align-items: center; gap: 10px; font-family: var(--titulos); font-weight: 900; font-size: 30px; text-transform: uppercase; line-height: 1.05; }
+  .tarjeta-resumen { color: var(--cemento-claro); font-size: 15px; }
+  .tarjeta-mas { margin-top: auto; padding-top: 10px; font-size: 13px; font-weight: 600; color: color-mix(in srgb, var(--c) 75%, var(--crema)); }
+  .punto { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
+
+  .modal {
+    margin: auto;
+    width: min(560px, calc(100% - 24px));
+    max-height: calc(100dvh - 24px);
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+    border-top: 3px solid var(--c);
+    border-radius: 18px;
+    background: var(--espresso);
+    color: var(--crema);
+  }
+  .modal::backdrop { background: rgba(8, 6, 4, 0.72); backdrop-filter: blur(4px); }
+  .modal-caja { position: relative; padding: 28px 22px 24px; }
+  .modal-cerrar { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(239, 231, 218, 0.08); color: var(--crema); font-size: 26px; line-height: 1; cursor: pointer; }
+  .modal-cerrar:hover { background: rgba(239, 231, 218, 0.16); }
+  .modal-ante { display: flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--cemento); }
+  .modal-titulo { font-family: var(--titulos); font-weight: 900; text-transform: uppercase; font-size: 48px; line-height: 1; margin: 6px 0 16px; }
+</style>
