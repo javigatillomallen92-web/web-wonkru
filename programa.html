@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
+.borrar{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;opacity:.8}
 .cookies{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;max-width:560px;margin:0 auto;background:#1C1C1B;border:1px solid #2A2A28;border-radius:16px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:.9rem;line-height:1.45;color:#F2EEE6}
 .cookies p{margin:0 0 12px}
 .cookies a{color:#BFCD96}
@@ -122,7 +123,7 @@ footer nav{display:flex;gap:18px;margin-left:auto}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="/"><img src="logo-negro.webp" alt=""><span><b>WONKRU</b><small>TRAINING BOX</small></span></a>
+  <a class="brand" href="/"><img src="cat-badge.webp" width="40" height="40" alt=""><span><b>WONKRU</b><small>TRAINING BOX</small></span></a>
   <a class="btn" href="#chat">Habla con Javi</a>
 </div></header>
 <hr class="rule">
@@ -156,7 +157,7 @@ footer nav{display:flex;gap:18px;margin-left:auto}
       <textarea id="texto" rows="1" maxlength="1000" placeholder="Escribe aquí..." aria-label="Tu mensaje"></textarea>
       <button class="btn" type="submit" aria-label="Enviar">➤</button>
     </form>
-    <p class="legal">Te atiende el asistente virtual de Javi. Al escribir aceptas la <a href="privacidad.html" target="_blank">política de privacidad</a>.</p>
+    <p class="legal">Te atiende el asistente virtual de Javi, con inteligencia artificial. Para mayores de 18 años. No compartas datos de salud por aquí (lesiones, medicación...): eso lo hablamos en persona. Al escribir aceptas la <a href="privacidad.html" target="_blank">política de privacidad</a>. <button type="button" class="borrar" id="borrar">Borrar conversación</button></p>
   </div>
 </div></section>
 
@@ -195,7 +196,7 @@ footer nav{display:flex;gap:18px;margin-left:auto}
 
 <footer><div class="wrap">
   <span>Wonkru Training Box · Calle Dinamarca 74, nave 5, Pol. La Casaza, Utebo (Zaragoza)</span>
-  <nav><a href="/">Web</a><a href="aviso-legal.html">Aviso legal</a><a href="privacidad.html">Privacidad</a><a href="cookies.html">Cookies</a></nav>
+  <nav><a href="/">Web</a><a href="aviso-legal.html">Aviso legal</a><a href="privacidad.html">Privacidad</a><a href="cookies.html">Cookies</a><button type="button" class="borrar" id="ck-cambiar">Cambiar cookies</button></nav>
 </div></footer>
 
 <script>
@@ -236,6 +237,18 @@ footer nav{display:flex;gap:18px;margin-left:auto}
   }
   function guardar(rol, t) { historial.push([rol, t]); localStorage.setItem("wk_chat", JSON.stringify(historial.slice(-80))); }
 
+  // Meta: un solo evento Lead por persona (chat o formulario). fbq solo existe si ha aceptado las cookies
+  function marcarLead(via) {
+    try {
+      if (localStorage.getItem("wk_lead") || localStorage.getItem("wk_cookies") !== "si") return;
+      if (window.fbq) { fbq("track", "Lead", { content_name: via }); localStorage.setItem("wk_lead", via); }
+    } catch {}
+  }
+  document.getElementById("borrar").addEventListener("click", () => {
+    if (!confirm("¿Borrar esta conversación de este navegador?")) return;
+    localStorage.removeItem("wk_chat"); localStorage.removeItem("wk_sesion"); location.reload();
+  });
+
   const saludo = "Hola!!! Soy Javi, de Wonkru 💪\nCuéntame, qué te gustaría conseguir?";
   if (historial.length) { historial.forEach(([r, t]) => pintar(r, t)); sugs.hidden = true; }
   else pintar("bot", saludo);
@@ -258,7 +271,11 @@ footer nav{display:flex;gap:18px;margin-left:auto}
       });
       const j = await r.json().catch(() => ({}));
       esc.remove();
-      if (j.respuesta) { pintar("bot", j.respuesta); guardar("bot", j.respuesta); }
+      if (j.respuesta) {
+        pintar("bot", j.respuesta); guardar("bot", j.respuesta);
+        if (r.ok && /(?:\+?34[\s.-]?)?[67](?:[\s.-]?\d){8}/.test(t)) marcarLead("chat");
+      }
+      else if (j.error && r.status === 429) pintar("bot", j.error);
       else pintar("bot", "Uy, se me ha colgado esto. Prueba otra vez en un momento o escríbeme por WhatsApp: " + WHATSAPP);
     } catch {
       esc.remove();
@@ -312,9 +329,10 @@ footer nav{display:flex;gap:18px;margin-left:auto}
         headers: { "content-type": "application/json", authorization: "Bearer " + CLAVE, apikey: CLAVE },
         body: JSON.stringify({ tipo: "formulario", sesion: "f-" + nuevoId(), origen, nombre: f.get("nombre"), telefono: f.get("telefono"), objetivo: f.get("objetivo") }),
       });
+      if (r.status === 429) { const j = await r.json().catch(() => ({})); alert(j.error || "Ahora mismo no puedo recibirlo. Escríbeme por WhatsApp al 628 319 570"); b.disabled = false; return; }
       if (!r.ok) throw new Error();
       corto.hidden = true; document.getElementById("ok").hidden = false;
-      if (window.fbq) fbq("track", "Lead");
+      marcarLead("formulario");
     } catch { alert("No se ha podido enviar. Escríbeme por WhatsApp al 628 319 570"); b.disabled = false; }
   });
 })();
@@ -336,7 +354,11 @@ footer nav{display:flex;gap:18px;margin-left:auto}
   if (elegido === "si") cargarPixel();
   else if (!elegido) caja.hidden = false;
   document.getElementById("ck-si").onclick = () => { localStorage.setItem("wk_cookies", "si"); caja.hidden = true; cargarPixel(); };
-  document.getElementById("ck-no").onclick = () => { localStorage.setItem("wk_cookies", "no"); caja.hidden = true; };
+  document.getElementById("ck-cambiar").onclick = () => { caja.hidden = false; };
+  document.getElementById("ck-no").onclick = () => {
+    const antes = localStorage.getItem("wk_cookies"); localStorage.setItem("wk_cookies", "no"); caja.hidden = true;
+    if (antes === "si") location.reload(); // para que el píxel deje de funcionar ya
+  };
 })();
 </script>
 </body>
