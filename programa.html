@@ -109,6 +109,10 @@ form.enviar button{flex:none;width:46px;height:46px;padding:0;align-self:flex-en
 @media (max-width:820px){.grid3{grid-template-columns:1fr}}
 
 .form-wrap{max-width:620px}
+.apuntate{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px;position:sticky;top:76px}
+.apuntate p.sub{color:var(--muted);margin-top:10px}
+.apuntate .legal{color:var(--muted);font-size:.8rem;line-height:1.45;margin:0}
+@media (max-width:900px){.apuntate{position:relative;top:auto}}
 .form-wrap p.sub{color:var(--muted);margin-top:10px}
 form.corto{display:grid;gap:14px;margin-top:26px}
 form.corto label{display:grid;gap:6px;font-size:.92rem;font-weight:500}
@@ -125,7 +129,7 @@ footer nav{display:flex;gap:18px;margin-left:auto}
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="/"><img src="cat-badge.webp" width="40" height="40" alt=""><span><b>WONKRU</b><small>TRAINING BOX</small></span></a>
-  <a class="btn" href="#chat">Habla con Javi</a>
+  <a class="btn" href="#apuntate">Quiero información</a>
 </div></header>
 <hr class="rule">
 
@@ -133,32 +137,27 @@ footer nav{display:flex;gap:18px;margin-left:auto}
   <div>
     <p class="label">Reto Wonkru 12 · Utebo · Inicio en enero de 2027</p>
     <h1 style="margin-top:14px">12 semanas para <em>empezar en serio</em></h1>
-    <p class="lede">Entrenamiento, nutrición y seguimiento en un mismo sitio. Tú vienes a entrenar y nosotros nos encargamos del plan, de ajustarlo y de que no lo dejes.</p>
+    <p class="lede">Entrenamiento, nutrición y seguimiento en un mismo sitio. Tú vienes a entrenar y nosotros nos encargamos del plan, de ajustarlo y de acompañarte durante las 12 semanas.</p>
     <ul>
-      <li>3 entrenamientos a la semana en clases de Tone o Cross, según tu objetivo y tu forma, con plaza fija en tu horario</li>
+      <li>3 entrenamientos a la semana en clases de Tone o cross training, según tu objetivo y tu forma, con plaza fija en tu horario</li>
       <li>Nutrición con Mery Real Fit: plan de alimentación al empezar, revisión a las 6 semanas y sesión final para ver cómo has terminado</li>
       <li>Seguimiento durante las 12 semanas</li>
     </ul>
     <div class="foto"><img src="img/comunidad.webp" alt="Entreno en grupo en Wonkru Training Box" loading="lazy"></div>
   </div>
 
-  <div id="chat" class="chat" aria-label="Chat con Javi">
-    <div class="chat-head">
-      <img src="cat-badge.webp" alt="">
-      <div><b>Javi · Wonkru</b><small>Contesta al momento</small></div>
-      <button type="button" class="cerrar" id="cerrar" aria-label="Cerrar chat">✕</button>
-    </div>
-    <div class="msgs" id="msgs" role="log" aria-live="polite"></div>
-    <div class="sugs" id="sugs">
-      <button type="button">Quiero ponerme en forma</button>
-      <button type="button">Nunca he hecho cross training</button>
-      <button type="button">Ya entreno y busco box</button>
-    </div>
-    <form class="enviar" id="enviar">
-      <textarea id="texto" rows="1" maxlength="1000" placeholder="Escribe aquí..." aria-label="Tu mensaje"></textarea>
-      <button class="btn" type="submit" aria-label="Enviar">➤</button>
+  <div id="apuntate" class="apuntate">
+    <p class="label">Pide información</p>
+    <h2 style="margin-top:10px">Déjame tu nombre y tu móvil</h2>
+    <p class="sub">En un par de minutos te escribo por WhatsApp para ver qué buscas y si el Reto te encaja.</p>
+    <form class="corto" id="corto">
+      <label>Nombre<input name="nombre" required maxlength="60" autocomplete="given-name"></label>
+      <label>Móvil<input name="telefono" required type="tel" inputmode="tel" pattern="[0-9+ ]{9,20}" maxlength="20" autocomplete="tel" placeholder="600 000 000"></label>
+      <label class="check"><input type="checkbox" name="acepto" required>Acepto que Wonkru me escriba por WhatsApp sobre el Reto Wonkru 12. Puedo darme de baja cuando quiera respondiendo BAJA.</label>
+      <button class="btn" type="submit">Quiero que me escribas</button>
+      <p class="legal">Te escribiremos desde el +34 747 01 71 05. Te atiende el asistente virtual de Javi, con inteligencia artificial, y Javi revisa las conversaciones. Para mayores de 18 años. No compartas datos de salud por WhatsApp: eso lo hablamos en persona. Más información en la <a href="privacidad.html" target="_blank">política de privacidad</a>.</p>
     </form>
-    <p class="legal">Te atiende el asistente virtual de Javi, con inteligencia artificial. Para mayores de 18 años. No compartas datos de salud por aquí (lesiones, medicación...): eso lo hablamos en persona. Al escribir aceptas la <a href="privacidad.html" target="_blank">política de privacidad</a>. <button type="button" class="borrar" id="borrar">Borrar conversación</button></p>
+    <div class="ok" id="ok" hidden>Genial!! Me ha llegado. En un par de minutos te escribo por WhatsApp desde el 747 01 71 05.</div>
   </div>
 </div></section>
 
@@ -166,33 +165,10 @@ footer nav{display:flex;gap:18px;margin-left:auto}
   <p class="label">Cómo funciona</p>
   <h2 style="margin-top:12px">Tres pasos y empiezas</h2>
   <div class="grid3">
-    <div class="card"><div class="n">1</div><h3>Cuéntanos qué buscas</h3><p>Por el chat, en dos minutos. Qué quieres conseguir, cómo estás ahora y qué te ha frenado hasta hoy.</p></div>
-    <div class="card"><div class="n">2</div><h3>Valoración en el box</h3><p>45 minutos con Javi para hacerte una valoración y marcar tus objetivos. Si quieres, ese mismo día pruebas una clase. Reservas tu hueco con 30 € que se descuentan del primer pago.</p></div>
+    <div class="card"><div class="n">1</div><h3>Cuéntanos qué buscas</h3><p>Déjanos tu móvil y te escribo por WhatsApp: qué quieres conseguir, cómo estás ahora y qué te ha frenado hasta hoy.</p></div>
+    <div class="card"><div class="n">2</div><h3>Valoración en el box</h3><p>45 minutos con Javi para hacerte una valoración y marcar tus objetivos. Si quieres, ese mismo día pruebas una clase. Reservas tu hueco con 30 € que se descuentan del primer pago y se devuelven si cancelas con 24 horas de antelación.</p></div>
     <div class="card"><div class="n">3</div><h3>12 semanas a tope</h3><p>Entrenas con tu grupo, sigues tu plan y te hacemos seguimiento durante las 12 semanas.</p></div>
   </div>
-</div></section>
-
-<section id="te-llamo"><div class="wrap form-wrap">
-  <p class="label">¿Prefieres que te escriba yo?</p>
-  <h2 style="margin-top:12px">Déjame tu móvil y te escribo por WhatsApp</h2>
-  <p class="sub">Sin compromiso. Te escribo hoy mismo o mañana.</p>
-  <form class="corto" id="corto">
-    <label>Nombre<input name="nombre" required maxlength="80" autocomplete="given-name"></label>
-    <label>Móvil<input name="telefono" required type="tel" inputmode="tel" pattern="[0-9+ ]{9,20}" maxlength="20" autocomplete="tel"></label>
-    <label>¿Qué te gustaría conseguir?
-      <select name="objetivo">
-        <option value="">Elige una opción</option>
-        <option>Perder peso</option>
-        <option>Ganar fuerza o músculo</option>
-        <option>Ponerme en forma y tener energía</option>
-        <option>Volver a entrenar después de un tiempo</option>
-        <option>Otra cosa</option>
-      </select>
-    </label>
-    <label class="check"><input type="checkbox" name="acepto" required>He leído la <a href="privacidad.html" target="_blank">política de privacidad</a> y acepto que Wonkru me escriba por WhatsApp sobre el programa.</label>
-    <button class="btn" type="submit">Quiero que me escribas</button>
-  </form>
-  <div class="ok" id="ok" hidden>Genial!! Me ha llegado. Te escribo por WhatsApp en un rato 🤗</div>
 </div></section>
 
 <footer><div class="wrap">
@@ -202,156 +178,42 @@ footer nav{display:flex;gap:18px;margin-left:auto}
 
 <script>
 (() => {
-  const URL_AGENTE = "https://breumhvhsutmfhtyroma.supabase.co/functions/v1/agente-ventas";
+  const URL_FORM = "https://breumhvhsutmfhtyroma.supabase.co/functions/v1/formulario-reto";
   const CLAVE = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJyZXVtaHZoc3V0bWZodHlyb21hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzI1ODQsImV4cCI6MjExMTU0ODU4NH0.COLT_sc8jHI0TfKhlc02orlYjJY6A-pRf-fUF15M71g";
-  const WHATSAPP = "https://wa.me/34628319570";
+  const FALLO = "No se ha podido enviar. Escríbenos por WhatsApp al 747 01 71 05";
 
   // De qué anuncio viene (utm_content o utm_campaign del enlace del anuncio)
   const q = new URLSearchParams(location.search);
   const origen = (q.get("utm_content") || q.get("utm_campaign") || q.get("utm_source") || "web").slice(0, 100);
+  const envio = "f-" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2));
 
-  const nuevoId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9_-]/g, "");
-  let sesion = localStorage.getItem("wk_sesion");
-  if (!sesion) { sesion = nuevoId(); localStorage.setItem("wk_sesion", sesion); }
-  let historial = [];
-  try { historial = JSON.parse(localStorage.getItem("wk_chat") || "[]"); } catch {}
-
-  const msgs = document.getElementById("msgs");
-  const sugs = document.getElementById("sugs");
-  const form = document.getElementById("enviar");
-  const texto = document.getElementById("texto");
-  const boton = form.querySelector("button");
-
-  const escapar = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  // El enlace de pago solo vale 24 h: pasado ese plazo el hueco se libera y hay que pedir otro
-  const VIDA_PAGO_MS = 24 * 3600000;
-  function enlazar(s, cuando) {
-    return escapar(s).replace(/https:\/\/[^\s<]+/g, (u) => {
-      const limpio = u.replace(/[).,!?]+$/, ""); const resto = u.slice(limpio.length);
-      const pago = limpio.startsWith("https://buy.stripe.com/");
-      if (pago && !(cuando && Date.now() - cuando < VIDA_PAGO_MS)) return `<span class="pago-caducado">Enlace de pago caducado: pídeme otro hueco</span>${resto}`;
-      return `<a href="${limpio}" target="_blank" rel="noopener"${pago ? ' class="pago"' : ""}>${pago ? "Pagar reserva (30 €)" : limpio}</a>${resto}`;
-    });
-  }
-  function pintar(rol, t, cuando = Date.now()) {
-    const d = document.createElement("div");
-    d.className = "msg " + (rol === "yo" ? "yo" : "bot");
-    d.innerHTML = rol === "yo" ? escapar(t) : enlazar(t, cuando);
-    msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
-  }
-  function guardar(rol, t) { historial.push([rol, t, Date.now()]); localStorage.setItem("wk_chat", JSON.stringify(historial.slice(-80))); }
-
-  // Solo el formulario confirma el alta. El chat devuelve texto, así que no cuenta como Lead.
+  // Lead para Meta: solo cuando el formulario se ha guardado y si ha aceptado cookies
   function marcarLead() {
-    try {
-      if (localStorage.getItem("wk_lead") || localStorage.getItem("wk_cookies") !== "si") return;
-      if (window.fbq) {
-      fbq("track", "Lead", { content_name: "formulario" }, { eventID: sesionFormulario });
-      localStorage.setItem("wk_lead", "formulario");
-    }
-    } catch {}
-  }
-  document.getElementById("borrar").addEventListener("click", () => {
-    if (!confirm("¿Borrar esta conversación de este navegador?")) return;
-    localStorage.removeItem("wk_chat"); localStorage.removeItem("wk_sesion"); location.reload();
-  });
-
-  const saludo = "Hola!!! Soy Javi, de Wonkru 💪\nCuéntame, qué te gustaría conseguir?";
-  if (historial.length) { historial.forEach(([r, t, cuando]) => pintar(r, t, cuando || 0)); sugs.hidden = true; }
-  else pintar("bot", saludo);
-
-  let ocupado = false;
-  const tactil = matchMedia("(pointer: coarse)").matches;
-  const quitarSugs = () => { sugs.hidden = true; };
-  async function enviar(t) {
-    t = t.trim(); if (!t || ocupado) return;
-    ocupado = true; boton.disabled = true; sugs.hidden = true;
-    if (!historial.length) guardar("bot", saludo);
-    pintar("yo", t); guardar("yo", t);
-    const esc = document.createElement("div"); esc.className = "typing"; esc.innerHTML = "<span></span><span></span><span></span>";
-    msgs.appendChild(esc); msgs.scrollTop = msgs.scrollHeight;
-    try {
-      const r = await fetch(URL_AGENTE, {
-        method: "POST",
-        headers: { "content-type": "application/json", authorization: "Bearer " + CLAVE, apikey: CLAVE },
-        body: JSON.stringify({ sesion, mensaje: t, origen }),
-      });
-      const j = await r.json().catch(() => ({}));
-      esc.remove();
-      if (j.respuesta) {
-        pintar("bot", j.respuesta); guardar("bot", j.respuesta);
-        }
-      else if (j.error && r.status === 429) pintar("bot", j.error);
-      else pintar("bot", "Uy, se me ha colgado esto. Prueba otra vez en un momento o escríbeme por WhatsApp: " + WHATSAPP);
-    } catch {
-      esc.remove();
-      pintar("bot", "No me llega bien la conexión. Prueba otra vez o escríbeme por WhatsApp: " + WHATSAPP);
-    } finally { ocupado = false; boton.disabled = false; if (!tactil || document.activeElement === texto) texto.focus({ preventScroll: true }); }
+    try { if (window.fbq && localStorage.getItem("wk_cookies") === "si") fbq("track", "Lead", { content_name: "formulario" }, { eventID: envio }); } catch {}
   }
 
-  // Móvil: al usar el chat se abre a pantalla completa y se ajusta al teclado (como una app de mensajes)
-  const chat = document.getElementById("chat");
-  const movil = () => matchMedia("(max-width:900px)").matches;
-  const vv = window.visualViewport;
-  function ajustar() {
-    if (!document.documentElement.classList.contains("chat-on")) return;
-    if (vv) { chat.style.height = vv.height + "px"; chat.style.transform = "translateY(" + vv.offsetTop + "px)"; }
-    msgs.scrollTop = msgs.scrollHeight;
-  }
-  function abrirChat() {
-    if (!movil() || document.documentElement.classList.contains("chat-on")) return;
-    document.documentElement.classList.add("chat-on");
-    ajustar(); setTimeout(ajustar, 300);
-  }
-  function cerrarChat() {
-    document.documentElement.classList.remove("chat-on");
-    chat.style.height = ""; chat.style.transform = ""; texto.blur();
-    chat.scrollIntoView({ block: "start" });
-  }
-  if (vv) { vv.addEventListener("resize", ajustar); vv.addEventListener("scroll", ajustar); }
-  texto.addEventListener("focus", abrirChat);
-  sugs.addEventListener("click", abrirChat);
-  document.getElementById("cerrar").addEventListener("click", cerrarChat);
-
-  // Que tocar "enviar" no quite el foco al cuadro de texto (si no, el teclado se cierra y la página salta)
-  boton.addEventListener("pointerdown", (e) => { if (document.activeElement === texto) e.preventDefault(); });
-  form.addEventListener("submit", (e) => { e.preventDefault(); const t = texto.value; texto.value = ""; texto.style.height = ""; enviar(t); });
-  texto.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
-  texto.addEventListener("input", () => {
-    if (texto.value.trim()) quitarSugs();
-    texto.style.height = "";
-    if (texto.scrollHeight > texto.clientHeight) texto.style.height = Math.min(texto.scrollHeight, 120) + "px";
-  });
-  sugs.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => enviar(b.textContent)));
-
-  // Formulario corto
   const corto = document.getElementById("corto");
-  const sesionFormulario = "f-" + nuevoId();
-  const botonFormulario = corto.querySelector("button");
+  const boton = corto.querySelector("button");
   corto.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (botonFormulario.disabled || corto.hidden) return;
-    botonFormulario.disabled = true;
+    if (boton.disabled || corto.hidden) return;
+    boton.disabled = true;
     const f = new FormData(corto);
     try {
-      const r = await fetch(URL_AGENTE, {
+      const r = await fetch(URL_FORM, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: "Bearer " + CLAVE, apikey: CLAVE },
-        body: JSON.stringify({ tipo: "formulario", sesion: sesionFormulario, origen, nombre: f.get("nombre"), telefono: f.get("telefono"), objetivo: f.get("objetivo") }),
+        body: JSON.stringify({ origen, nombre: f.get("nombre"), telefono: f.get("telefono"), consentimiento: f.get("acepto") === "on" }),
       });
       const j = await r.json().catch(() => ({}));
-      if (r.status === 429) {
-        alert(j.error || "Ahora mismo no puedo recibirlo. Escríbeme por WhatsApp al 628 319 570");
-        return;
-      }
-      if (!r.ok || j.ok !== true) throw new Error();
+      if (!r.ok || j.ok !== true) { alert(j.error || FALLO); return; }
       corto.hidden = true;
       document.getElementById("ok").hidden = false;
       marcarLead();
     } catch {
-      alert("No se ha podido enviar. Escríbeme por WhatsApp al 628 319 570");
+      alert(FALLO);
     } finally {
-      botonFormulario.disabled = corto.hidden;
+      boton.disabled = corto.hidden;
     }
   });
 })();
