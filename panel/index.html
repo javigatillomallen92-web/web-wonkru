@@ -952,7 +952,7 @@ function pintarSeguimiento() {
   $("#seguimiento").innerHTML = mensajes.length ? mensajes.map((m) => `<button class="tarjeta" data-socio="${esc(m.user_id)}">
     <div class="linea1"><span class="nombre">${esc(m.nombre || "Sin nombre")}</span><span class="muted">${esc(hace(m.creado))}</span></div>
     <div class="linea2">${esc(ROLES[m.rol] || "—")}${TIPO[m.tipo] ? " · " + esc(TIPO[m.tipo]) : ""}
-      ${m.estado === "simulado" ? '<span class="chip aviso">Simulado</span>' : m.estado === "fallido" ? '<span class="chip mal">Fallido</span>' : ""}</div>
+      ${m.estado === "simulado" ? '<span class="chip dot" style="--c:#F2C230">Simulado (no enviado)</span>' : m.estado === "fallido" ? '<span class="chip mal">No enviado</span>' : ""}</div>
     <div class="linea2 texto-seguimiento">${esc(m.texto)}</div>
   </button>`).join("") : `<div class="vacio">${seguimientoCargado ? "No hay mensajes con este filtro." : "Cargando mensajes…"}</div>`;
 }
@@ -1047,7 +1047,7 @@ function avisarEnDispositivo(titulo, zona, id) {
 
 // ---------- Actualizaciones ----------
 let timerNovedades, enCurso = false, pendiente = false, manual = false, forzar = false;
-let ultimaConsulta = 0, sinConexion = false, espera = 10000;
+let ultimaConsulta = 0, sinConexion = false, espera = 10000, pagosCargados = 0;
 let leadsVistos = null, sociosVistos = null, seguimientoVisto = null;
 
 function reiniciarNovedades() {
@@ -1114,6 +1114,7 @@ async function cargarPagos(version) {
   const d = await api("pagos");
   if (version !== versionDatos) return;
   estado.pagos = d;
+  pagosCargados = Date.now();
   pintarSinMover(() => { pintarPagos(); pintarInicio(); });
 }
 
@@ -1144,7 +1145,8 @@ async function consultarNovedades() {
       tareas.push(cargarClientes(version, n, leadsVistos).then(() => {
         if (version === versionDatos && n) leadsVistos = n;
       }));
-      tareas.push(cargarPagos(version).catch((e) => {
+      // Stripe solo al arrancar, al pulsar actualizar, si entra una ficha nueva o cada 5 min (no con cada mensaje)
+      if (completa || !leadsVistos || (n && n.leads !== leadsVistos.leads) || Date.now() - pagosCargados > 300000) tareas.push(cargarPagos(version).catch((e) => {
         if (version !== versionDatos) return;
         if (!estado.pagos) {
           estado.pagos = { error: e.message, pagos: [] };
