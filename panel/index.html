@@ -8,9 +8,10 @@
 <meta name="theme-color" content="#0A0A0A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Panel Wonkru">
-<link rel="apple-touch-icon" href="/logo-negro.webp">
-<title>Panel Wonkru</title>
+<meta name="apple-mobile-web-app-title" content="Wonkru CRM">
+<link rel="manifest" href="/panel/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/panel/iconos/apple-touch-icon.png">
+<title>Wonkru CRM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -41,27 +42,44 @@ input,select,textarea{background:var(--surface-2);border:1px solid var(--line);b
 textarea{min-height:110px;resize:vertical}
 
 /* Login */
-#login{min-height:100dvh;display:grid;place-items:center;padding:24px}
+#login{min-height:100dvh;display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px))}
 #login form{width:100%;max-width:360px;display:grid;gap:12px}
 #login img{width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 2px var(--line)}
 .error{color:#ffb4ae;font-size:.9rem;min-height:1.2em}
 
 /* App */
 #app{display:none;min-height:100dvh;padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px))}
-header.top{position:sticky;top:0;z-index:5;background:rgba(10,10,10,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;align-items:center;gap:10px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(10,10,10,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 header.top img{width:32px;height:32px;border-radius:50%}
 header.top b{font-family:var(--display);font-stretch:125%;font-weight:800;letter-spacing:.1em;font-size:.95rem}
 header.top .acciones{margin-left:auto;display:flex;gap:8px}
+@media(max-width:360px){header.top .label{display:none}}
 main{max-width:1100px;margin:0 auto;padding:16px}
 section.vista{display:none}
 section.vista.activa{display:block}
 .titulo{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:4px 0 14px}
 .titulo h2{font-size:1.5rem}
 
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(20,20,20,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav.tabs button{background:none;border:0;height:var(--tabh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.72rem;color:var(--muted);cursor:pointer}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(20,20,20,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(2,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs button{background:none;border:0;height:var(--tabh);display:flex;align-items:center;justify-content:center;gap:8px;font-size:.95rem;font-weight:600;color:var(--muted);cursor:pointer}
 nav.tabs button svg{width:22px;height:22px}
-nav.tabs button.activa{color:var(--sage)}
+nav.tabs button.activa{color:var(--sage);background:var(--surface-2)}
+nav.tabs button+button{border-left:1px solid var(--line)}
+[hidden]{display:none!important}
+.zona{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.zona h1{font-size:1.15rem}
+.subtabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.subtabs button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 10px;min-height:44px;color:var(--muted);font-size:.88rem;cursor:pointer}
+.subtabs button.activa{color:var(--sage);border-color:var(--sage)}
+.herramientas{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:14px}
+#estado-vivo{font-size:.8rem;margin-right:auto}
+#estado-vivo.en-vivo{color:var(--sage)}
+#nota-instalar{width:100%;margin:0;font-size:.85rem}
+#filtro-linea{width:auto;padding:.35em .6em}
+.contador{background:var(--sage);color:var(--sage-ink);padding:0 .5em;border-radius:999px}
+.tarjeta .texto-seguimiento{white-space:pre-wrap;overflow-wrap:anywhere;-webkit-line-clamp:3}
+.ficha{overflow-anchor:none}
+
 
 /* KPIs */
 .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
@@ -151,7 +169,7 @@ table.pagos td.n{text-align:right;font-variant-numeric:tabular-nums}
 
 <div id="login">
   <form id="form-login" autocomplete="on">
-    <img src="/logo-negro.webp" alt="">
+    <img src="/panel/iconos/apple-touch-icon.png" alt="">
     <h1 style="font-size:1.7rem">Panel Wonkru</h1>
     <p class="muted" style="margin:0">Entra con tu cuenta de la app.</p>
     <input type="email" id="email" placeholder="Email" autocomplete="username" required>
@@ -163,15 +181,33 @@ table.pagos td.n{text-align:right;font-variant-numeric:tabular-nums}
 
 <div id="app">
   <header class="top">
-    <img src="/logo-negro.webp" alt="">
+    <img src="/panel/iconos/apple-touch-icon.png" alt="">
     <b>WONKRU</b><span class="label" style="margin-left:4px">Panel</span>
     <div class="acciones">
-      <button class="btn ghost small" id="btn-recargar" title="Actualizar">↻</button>
+      <button class="btn ghost small" id="btn-recargar" title="Actualizar" aria-label="Actualizar">↻</button>
       <button class="btn ghost small" id="btn-salir">Salir</button>
     </div>
   </header>
   <hr class="rule">
   <main>
+    <div class="herramientas">
+      <span class="muted" id="estado-vivo">Conectando…</span>
+      <button class="btn ghost small" id="btn-instalar" hidden>Instalar app</button>
+      <button class="btn ghost small" id="btn-avisos" hidden>Activar avisos</button>
+      <p class="muted" id="nota-instalar" role="status" hidden></p>
+    </div>
+    <div class="zona">
+      <h1 id="titulo-zona">Clientes potenciales</h1>
+      <label id="selector-linea">Línea
+        <select id="filtro-linea"><option value="">Todos</option><option value="Reto">Reto</option><option value="Box">Tarifas</option></select>
+      </label>
+    </div>
+    <nav class="subtabs" id="tabs-clientes" aria-label="Clientes potenciales">
+      <button data-v="inicio">Inicio</button><button data-v="crm">CRM</button><button data-v="agenda">Agenda</button><button data-v="pagos">Pagos</button><button data-v="chats">Chats</button>
+    </nav>
+    <nav class="subtabs" id="tabs-socios" aria-label="Socios en seguimiento" hidden>
+      <button data-v="socios">Socios</button><button data-v="seguimiento">Mensajes de seguimiento</button>
+    </nav>
     <section class="vista activa" id="v-inicio">
       <div class="titulo"><h2>Hoy</h2><span class="label" id="fecha-hoy"></span></div>
       <div class="kpis" id="kpis"></div>
@@ -185,9 +221,8 @@ table.pagos td.n{text-align:right;font-variant-numeric:tabular-nums}
         <div class="toggle" id="toggle-crm"><button data-modo="lista" class="activa">Lista</button><button data-modo="tablero">Tablero</button></div>
       </div>
       <div class="filtros">
-        <input type="search" id="buscar" placeholder="Buscar nombre, móvil, objetivo, notas…">
-        <select id="filtro-estado"><option value="">Todos los estados</option></select>
-        <select id="filtro-linea"><option value="">Reto y Box</option><option value="Reto">Solo Reto</option><option value="Box">Solo Box</option><option value="-">Sin clasificar</option></select>
+        <input type="search" aria-label="Buscar clientes" id="buscar" placeholder="Buscar nombre, móvil, objetivo, notas…">
+        <select aria-label="Estado del cliente" id="filtro-estado"><option value="">Todos los estados</option></select>
       </div>
       <div id="crm-cuerpo"></div>
     </section>
@@ -207,7 +242,7 @@ table.pagos td.n{text-align:right;font-variant-numeric:tabular-nums}
 
     <section class="vista" id="v-chats">
       <div class="titulo"><h2>Conversaciones</h2></div>
-      <div class="filtros"><input type="search" id="buscar-chat" placeholder="Buscar en nombres y resúmenes…"></div>
+      <div class="filtros"><input type="search" aria-label="Buscar conversaciones" id="buscar-chat" placeholder="Buscar en nombres y resúmenes…"></div>
       <div class="lista" id="chats"></div>
     </section>
 
@@ -217,26 +252,34 @@ table.pagos td.n{text-align:right;font-variant-numeric:tabular-nums}
       <div class="kpis" id="socios-kpis" style="margin-top:12px"></div>
       <div class="filtros" style="margin-top:16px">
         <div class="toggle" id="filtro-socios"><button data-f="todos" class="activa">Todos</button><button data-f="atencion">Atención</button><button data-f="ausentes">7 días sin venir</button><button data-f="sin">Sin consentimiento</button></div>
-        <input type="search" id="buscar-socio" placeholder="Buscar socio…">
+        <input type="search" aria-label="Buscar socios" id="buscar-socio" placeholder="Buscar socio…">
       </div>
       <div class="lista" id="socios"></div>
+    </section>
+
+    <section class="vista" id="v-seguimiento">
+      <div class="titulo"><h2>Mensajes de seguimiento</h2></div>
+      <div class="filtros">
+        <label>Mostrar
+          <select id="filtro-seguimiento">
+            <option value="">Todos</option><option value="socio">Respuestas de socios</option><option value="agente">Enviados por el asistente</option>
+          </select>
+        </label>
+      </div>
+      <div class="lista" id="seguimiento"><div class="vacio">Cargando mensajes…</div></div>
     </section>
 
     <label class="check" style="margin-top:28px"><input type="checkbox" id="ver-pruebas"> Mostrar chats y socios de prueba</label>
   </main>
 
-  <nav class="tabs" id="tabs">
-    <button data-v="inicio" class="activa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
-    <button data-v="crm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.6 5.2"/></svg>CRM</button>
-    <button data-v="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</button>
-    <button data-v="pagos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M2.5 10h19M6.5 15h4"/></svg>Pagos</button>
-    <button data-v="socios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg>Socios</button>
-    <button data-v="chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg>Chats</button>
+  <nav class="tabs" id="tabs" aria-label="Zonas del panel">
+    <button data-zona="clientes"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.6 5.2"/></svg>Clientes <span class="contador" id="clientes-nuevos" hidden></span></button>
+    <button data-zona="socios"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg>Socios</button>
   </nav>
 
   <div class="velo" id="velo"></div>
   <aside class="ficha" id="ficha" role="dialog" aria-modal="true"></aside>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status"></div>
 </div>
 
 <script>
@@ -313,24 +356,53 @@ async function auth(path, body) {
   return { token: j.access_token, refresco: j.refresh_token, caduca: Date.now() + (j.expires_in || 3600) * 1000, email: j.user?.email };
 }
 function guardarSesion(s) { sesion = s; s ? localStorage.setItem(CLAVE_SESION, JSON.stringify(s)) : localStorage.removeItem(CLAVE_SESION); }
+let renovacion = null;
 async function token() {
   if (!sesion) throw new Error("sin sesión");
   if (Date.now() > sesion.caduca - 60000) {
-    try { guardarSesion(await auth("token?grant_type=refresh_token", { refresh_token: sesion.refresco })); }
-    catch { salir(); throw new Error("La sesión ha caducado"); }
+    const anterior = sesion;
+    renovacion ||= auth("token?grant_type=refresh_token", { refresh_token: anterior.refresco }).finally(() => { renovacion = null; });
+    try {
+      const nueva = await renovacion;
+      if (sesion === anterior) guardarSesion(nueva);
+    } catch {
+      if (sesion === anterior) salir();
+      throw new Error("La sesión ha caducado");
+    }
   }
+  if (!sesion) throw new Error("sin sesión");
   return sesion.token;
 }
 async function api(accion, extra = {}, url = FUNCION) {
   const t = await token();
-  const r = await fetch(url, { method: "POST", headers: { authorization: "Bearer " + t, apikey: ANON, "content-type": "application/json" }, body: JSON.stringify({ accion, ...extra }) });
+  const lectura = ["novedades", "datos", "chat", "pagos", "seguimiento", "panel_datos", "panel_chat"].includes(accion);
+  const signal = lectura ? AbortSignal.timeout?.(15000) : undefined;
+  const r = await fetch(url, { method: "POST", cache: "no-store", signal, headers: { authorization: "Bearer " + t, apikey: ANON, "content-type": "application/json" }, body: JSON.stringify({ accion, ...extra }) });
   const j = await r.json().catch(() => ({}));
-  if (r.status === 401 || r.status === 403) { salir(j.error || "Sin acceso"); throw new Error(j.error || "Sin acceso"); }
+  if (r.status === 401 || r.status === 403) {
+    if (sesion?.token === t) salir(j.error || "Sin acceso");
+    throw new Error(j.error || "Sin acceso");
+  }
   if (!r.ok) throw new Error(j.error || "Error del servidor");
   return j;
 }
 function salir(msg) {
   guardarSesion(null);
+  reiniciarNovedades();
+  forzar = manual = pendiente = false;
+  estado = { leads: [], pagos: null, resumenGuardado: false, stripe: false };
+  socios = { socios: [] };
+  mensajesSeguimiento = [];
+  seguimientoCargado = false;
+  ultimoSeguimiento = 0;
+  chatsNuevos.clear();
+  actualizarContador(0);
+  cerrarFicha();
+  pintarTodo();
+  pintarSocios();
+  pintarSeguimiento();
+  clearTimeout(toast.t);
+  $("#toast").style.display = "none";
   $("#app").style.display = "none";
   $("#login").style.display = "grid";
   $("#error-login").textContent = typeof msg === "string" ? msg : "";
@@ -353,45 +425,110 @@ $("#btn-salir").addEventListener("click", async () => {
 
 function toast(t) { const el = $("#toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => (el.style.display = "none"), 2200); }
 
-// ---------- Datos ----------
-const visibles = () => estado.leads.filter((l) => verPruebas || !(l.sesion || "").startsWith("prueba-"));
-async function cargar() {
-  const d = await api("datos");
-  estado.leads = d.leads; estado.resumenGuardado = d.resumenGuardado; estado.stripe = d.stripe;
-  pintarTodo();
-  cargarPagos();
-  cargarSocios();
+// ---------- Datos y navegación ----------
+const CLAVE_LINEA = "wonkru-panel-linea";
+const VISTAS_CLIENTES = ["inicio", "crm", "agenda", "pagos", "chats"];
+const VISTAS_SOCIOS = ["socios", "seguimiento"];
+const chatsNuevos = new Set();
+let filtroLinea = localStorage.getItem(CLAVE_LINEA) || "";
+if (!["", "Reto", "Box"].includes(filtroLinea)) filtroLinea = "";
+let vista = "inicio", vistaClientes = "inicio", vistaSocios = "socios", clientesNuevos = 0;
+let versionDatos = 0;
+
+const leadsValidos = (leads) => leads.filter((l) => verPruebas || !(l.sesion || "").startsWith("prueba-"));
+const visibles = () => leadsValidos(estado.leads).filter((l) => !filtroLinea || l.linea === filtroLinea || l.linea === "Reto y Box");
+function pagosVisibles() {
+  const pagos = estado.pagos?.pagos || [];
+  const ids = new Set(visibles().map((l) => String(l.id)));
+  const pruebas = new Set(estado.leads.filter((l) => (l.sesion || "").startsWith("prueba-")).map((l) => String(l.id)));
+  return pagos.filter((p) => filtroLinea ? ids.has(String(p.lead_id)) : verPruebas || !pruebas.has(String(p.lead_id)));
 }
-async function cargarPagos() {
-  try { estado.pagos = await api("pagos"); } catch (e) { estado.pagos = { error: e.message, pagos: [] }; }
-  pintarPagos(); pintarInicio();
+function pintarSinMover(pintar) {
+  const { scrollX, scrollY } = window;
+  const tablero = $(".kanban");
+  const x = tablero?.scrollLeft || 0;
+  pintar();
+  if (tablero && $(".kanban")) $(".kanban").scrollLeft = x;
+  if (window.scrollX !== scrollX || window.scrollY !== scrollY) window.scrollTo(scrollX, scrollY);
 }
 async function arrancar() {
   $("#login").style.display = "none";
   $("#app").style.display = "block";
   $("#fecha-hoy").textContent = fmt(new Date(), { weekday: "long", day: "numeric", month: "long" });
-  try { await cargar(); } catch (e) { toast(e.message); }
+  irA(vista);
+  pedirActualizacion(true);
 }
-$("#btn-recargar").addEventListener("click", () => cargar().then(() => toast("Actualizado")).catch((e) => toast(e.message)));
-$("#ver-pruebas").addEventListener("change", (e) => { verPruebas = e.target.checked; pintarTodo(); cargarSocios(); });
+$("#btn-recargar").addEventListener("click", () => pedirActualizacion(true, true));
+$("#ver-pruebas").addEventListener("change", (e) => {
+  verPruebas = e.target.checked;
+  reiniciarNovedades();
+  mensajesSeguimiento = [];
+  seguimientoCargado = false;
+  ultimoSeguimiento = 0;
+  socios = { socios: [] };
+  $("#socios-estado").textContent = "";
+  $("#socios-kpis").textContent = "";
+  cerrarFicha();
+  pintarSinMover(() => { pintarTodo(); pintarSocios(); pintarSeguimiento(); });
+  pedirActualizacion(true);
+});
+$("#filtro-linea").value = filtroLinea;
+$("#filtro-linea").addEventListener("change", (e) => {
+  filtroLinea = e.target.value;
+  localStorage.setItem(CLAVE_LINEA, filtroLinea);
+  pintarTodo();
+});
 
-// ---------- Navegación ----------
+function marcarPestana(b, activa) {
+  b.classList.toggle("activa", activa);
+  if (activa) b.setAttribute("aria-current", "page");
+  else b.removeAttribute("aria-current");
+}
+function actualizarContador(n) {
+  clientesNuevos = n;
+  const etiqueta = $("#clientes-nuevos");
+  etiqueta.hidden = !n;
+  etiqueta.textContent = n;
+  document.title = n ? `(${n}) Wonkru CRM` : "Wonkru CRM";
+  if (n && navigator.setAppBadge) navigator.setAppBadge(n).catch(() => {});
+  else if (!n && navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
+  else if (!n && navigator.setAppBadge) navigator.setAppBadge(0).catch(() => {});
+}
 function irA(v) {
-  $$("nav.tabs button").forEach((b) => b.classList.toggle("activa", b.dataset.v === v));
+  vista = v;
+  const clientes = VISTAS_CLIENTES.includes(v);
+  if (clientes) {
+    vistaClientes = v;
+    actualizarContador(0);
+  } else vistaSocios = v;
+  $("#titulo-zona").textContent = clientes ? "Clientes potenciales" : "Socios en seguimiento";
+  $("#selector-linea").hidden = !clientes;
+  $("#tabs-clientes").hidden = !clientes;
+  $("#tabs-socios").hidden = clientes;
+  $$("#tabs button").forEach((b) => marcarPestana(b, b.dataset.zona === (clientes ? "clientes" : "socios")));
+  $$(".subtabs button").forEach((b) => marcarPestana(b, b.dataset.v === v));
   $$("section.vista").forEach((s) => s.classList.toggle("activa", s.id === "v-" + v));
   window.scrollTo(0, 0);
   history.replaceState(null, "", "#" + v);
 }
-$("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) irA(b.dataset.v); });
+$("#tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (b) irA(b.dataset.zona === "clientes" ? vistaClientes : vistaSocios);
+});
+for (const nav of $$(".subtabs")) nav.addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (b) irA(b.dataset.v);
+});
 
 // ---------- Pintar ----------
 function chipEstado(e) { return `<span class="chip dot" style="--c:${COLORES[e] || "#888"}">${esc(e || "Sin estado")}</span>`; }
 // Reto / Box / Reto y Box (lo marca el asistente de WhatsApp)
-function chipLinea(l) { return l.linea ? `<span class="chip">${esc(l.linea)}</span>` : ""; }
-function tarjeta(l, extra = "") {
-  const sub = [l.objetivo, l.producto_interes].filter(Boolean).join(" · ") || l.notas || (l.mensajes ? `${l.mensajes} mensajes` : "Sin datos todavía");
+const nombreLinea = (linea) => ({ Box: "Tarifas", "Reto y Box": "Reto y Tarifas" }[linea] || linea);
+function chipLinea(l) { return l.linea ? `<span class="chip">${esc(nombreLinea(l.linea))}</span>` : ""; }
+function tarjeta(l, extra = "", nuevo = false) {
+  const sub = [l.objetivo, nombreLinea(l.producto_interes)].filter(Boolean).join(" · ") || l.notas || (l.mensajes ? `${l.mensajes} mensajes` : "Sin datos todavía");
   return `<button class="tarjeta" data-id="${esc(l.id)}">
-    <div class="linea1"><span class="nombre">${esc(l.nombre || "Sin nombre")}${l.derivado_a_javi ? " ⚠️" : ""}</span><span style="display:flex;gap:4px">${chipLinea(l)}${chipEstado(l.estado)}</span></div>
+    <div class="linea1"><span class="nombre">${esc(l.nombre || "Sin nombre")}${l.derivado_a_javi ? " ⚠️" : ""}</span><span style="display:flex;gap:4px">${nuevo ? '<span class="chip ok">Nuevo</span>' : ""}${chipLinea(l)}${chipEstado(l.estado)}</span></div>
     <div class="linea2">${extra || esc(sub)}</div>
     <div class="linea2" style="font-size:.75rem">${esc(hace(l.ultimo_mensaje || l.creado))}${l.cita ? " · 📅 " + esc(fFechaHora(l.cita)) : ""}</div>
   </button>`;
@@ -405,13 +542,13 @@ function pintarInicio() {
   const finSemana = ahora + semana;
   const citasSemana = ls.filter((l) => l.cita && +new Date(l.cita) >= ahora - 36e5 && +new Date(l.cita) < finSemana && !["Perdido", "Frío"].includes(l.estado)).length;
   const pagadasCrm = ls.filter((l) => l.reserva_pagada || ["Reserva pagada", "Asistió", "Cliente"].includes(l.estado)).length;
-  const pagosStripe = estado.pagos?.conectado ? estado.pagos.pagos : null;
-  const ingresos = pagosStripe ? pagosStripe.reduce((s, p) => s + p.importe, 0) : pagadasCrm * 30;
+  const pagosStripe = estado.pagos?.conectado && !estado.pagos.error ? pagosVisibles() : null;
+  const ingresos = pagosStripe ? pagosStripe.reduce((s, p) => s + Number(p.importe), 0) : pagadasCrm * 30;
   const clientes = ls.filter((l) => l.estado === "Cliente").length;
   const conCita = ls.filter((l) => ["Cita propuesta", "Reserva pagada", "Asistió", "Cliente"].includes(l.estado)).length;
   const conv = ls.length ? Math.round((pagadasCrm / ls.length) * 100) : 0;
   $("#kpis").innerHTML = [
-    ["Leads nuevos", nuevos7, "últimos 7 días"],
+    ["Nuevos contactos", nuevos7, "últimos 7 días"],
     ["Citas", citasSemana, "próximos 7 días"],
     ["Reservas pagadas", pagosStripe ? pagosStripe.length : pagadasCrm, `${ingresos.toLocaleString("es-ES")} € ${pagosStripe ? "en Stripe" : "(según CRM)"}`],
     ["Conversión", conv + "%", `${pagadasCrm} pagan de ${ls.length} · ${clientes} clientes`],
@@ -441,9 +578,7 @@ function pintarInicio() {
 function filtrados() {
   const q = $("#buscar").value.trim().toLowerCase();
   const f = $("#filtro-estado").value;
-  const fl = $("#filtro-linea").value;
-  const okLinea = (l) => !fl || (fl === "-" ? !l.linea : (l.linea || "").includes(fl));
-  return visibles().filter((l) => okLinea(l) && (!f || l.estado === f) && (!q || [l.nombre, l.telefono, l.objetivo, l.obstaculo, l.notas, l.producto_interes, l.anuncio_origen, l.resumen].some((x) => (x || "").toLowerCase().includes(q))));
+  return visibles().filter((l) => (!f || l.estado === f) && (!q || [l.nombre, l.telefono, l.objetivo, l.obstaculo, l.notas, l.producto_interes, l.anuncio_origen, l.resumen].some((x) => (x || "").toLowerCase().includes(q))));
 }
 function pintarCrm() {
   const ls = filtrados();
@@ -459,7 +594,6 @@ function pintarCrm() {
 $("#buscar").addEventListener("input", pintarCrm);
 $("#filtro-estado").innerHTML += ESTADOS.map((e) => `<option>${esc(e)}</option>`).join("");
 $("#filtro-estado").addEventListener("change", pintarCrm);
-$("#filtro-linea").addEventListener("change", pintarCrm);
 $("#toggle-crm").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; modoCrm = b.dataset.modo; $$("#toggle-crm button").forEach((x) => x.classList.toggle("activa", x === b)); pintarCrm(); });
 
 function eventos() {
@@ -490,14 +624,15 @@ function pintarPagos() {
   const pagadasCrm = visibles().filter((l) => l.reserva_pagada || ["Reserva pagada", "Asistió", "Cliente"].includes(l.estado));
   let html = "";
   if (!p) html = `<div class="vacio">Cargando pagos…</div>`;
-  else if (!p.conectado) {
+  else if (!p.conectado && !p.error) {
     html = `<div class="aviso"><b>Stripe aún no está conectado.</b><br>Para ver aquí los pagos reales hay que añadir una clave de solo lectura de Stripe en Supabase (nombre del secreto: <code>STRIPE_SECRET_KEY</code>). Mientras tanto ves las reservas que has marcado como pagadas en el CRM.</div>`;
   } else if (p.error) {
     html = `<div class="aviso">${esc(p.error)}</div>`;
   } else {
-    const total = p.pagos.reduce((s, x) => s + x.importe, 0);
-    html = `<div class="kpis" style="margin-bottom:14px"><div class="kpi"><div class="label">Pagos</div><div class="n">${p.pagos.length}</div></div><div class="kpi"><div class="label">Total</div><div class="n">${total.toLocaleString("es-ES")} €</div></div></div>`;
-    html += p.pagos.length ? `<table class="pagos"><thead><tr><th>Fecha</th><th>Cliente</th><th class="n">Importe</th></tr></thead><tbody>${p.pagos.map((x) => `<tr ${x.lead_id ? `data-id="${esc(x.lead_id)}" style="cursor:pointer"` : ""}><td>${esc(fFechaHora(x.fecha))}</td><td>${esc(x.lead_nombre || x.nombre || x.email || "—")}${x.lead_id ? "" : ` <span class="chip" title="No se ha encontrado su ficha">sin ficha</span>`}${x.telefono ? `<br><span class="muted" style="font-size:.8rem">${esc(x.telefono)}</span>` : ""}${x.cita_pagada ? `<br><span class="muted" style="font-size:.8rem">Hueco pagado: ${esc(x.cita_pagada.slice(6,8) + "/" + x.cita_pagada.slice(4,6) + " a las " + x.cita_pagada.slice(9,11) + ":" + x.cita_pagada.slice(11,13))}</span>` : ""}</td><td class="n">${esc(x.importe.toLocaleString("es-ES"))} €</td></tr>`).join("")}</tbody></table>` : `<div class="vacio">Todavía no hay pagos en Stripe.</div>`;
+    const pagos = pagosVisibles();
+    const total = pagos.reduce((s, x) => s + Number(x.importe), 0);
+    html = `<div class="kpis" style="margin-bottom:14px"><div class="kpi"><div class="label">Pagos</div><div class="n">${pagos.length}</div></div><div class="kpi"><div class="label">Total</div><div class="n">${total.toLocaleString("es-ES")} €</div></div></div>`;
+    html += pagos.length ? `<table class="pagos"><thead><tr><th>Fecha</th><th>Cliente</th><th class="n">Importe</th></tr></thead><tbody>${pagos.map((x) => `<tr ${x.lead_id ? `data-id="${esc(x.lead_id)}" style="cursor:pointer"` : ""}><td>${esc(fFechaHora(x.fecha))}</td><td>${esc(x.lead_nombre || x.nombre || x.email || "—")}${x.lead_id ? "" : ` <span class="chip" title="No se ha encontrado su ficha">sin ficha</span>`}${x.telefono ? `<br><span class="muted" style="font-size:.8rem">${esc(x.telefono)}</span>` : ""}${x.cita_pagada ? `<br><span class="muted" style="font-size:.8rem">Hueco pagado: ${esc(x.cita_pagada.slice(6,8) + "/" + x.cita_pagada.slice(4,6) + " a las " + x.cita_pagada.slice(9,11) + ":" + x.cita_pagada.slice(11,13))}</span>` : ""}</td><td class="n">${esc(x.importe.toLocaleString("es-ES"))} €</td></tr>`).join("")}</tbody></table>` : `<div class="vacio">${filtroLinea ? "No hay pagos para esta línea." : "Todavía no hay pagos en Stripe."}</div>`;
   }
   html += `<div class="bloque"><h3>Reservas pagadas según el CRM</h3>${pagadasCrm.length ? `<div class="lista">${pagadasCrm.map((l) => tarjeta(l)).join("")}</div>` : `<div class="vacio">Ninguna todavía.</div>`}</div>`;
   $("#pagos").innerHTML = html;
@@ -507,7 +642,7 @@ function pintarChats() {
   const q = $("#buscar-chat").value.trim().toLowerCase();
   const ls = visibles().filter((l) => l.mensajes > 0 && (!q || [l.nombre, l.resumen, l.objetivo].some((x) => (x || "").toLowerCase().includes(q))))
     .sort((a, b) => new Date(b.ultimo_mensaje || b.creado) - new Date(a.ultimo_mensaje || a.creado));
-  $("#chats").innerHTML = ls.length ? ls.map((l) => tarjeta(l, l.resumen ? esc(l.resumen) : `${l.mensajes} mensajes · <i>sin resumen todavía</i>`)).join("") : `<div class="vacio">No hay conversaciones todavía.</div>`;
+  $("#chats").innerHTML = ls.length ? ls.map((l) => tarjeta(l, l.resumen ? esc(l.resumen) : `${esc(l.mensajes)} mensajes · <i>sin resumen todavía</i>`, chatsNuevos.has(l.sesion))).join("") : `<div class="vacio">No hay conversaciones todavía.</div>`;
 }
 $("#buscar-chat").addEventListener("input", pintarChats);
 
@@ -518,13 +653,52 @@ document.addEventListener("click", (e) => {
 });
 $("#velo").addEventListener("click", cerrarFicha);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarFicha(); });
-function cerrarFicha() { document.body.classList.remove("abierta"); fichaAbierta = null; }
+function cerrarFicha() {
+  document.body.classList.remove("abierta");
+  fichaAbierta = null;
+  $("#ficha").replaceChildren();
+}
+function alFinal(ficha) {
+  return ficha.scrollHeight - ficha.clientHeight - ficha.scrollTop <= 24;
+}
+function refrescarFicha(abrir, id, selectorHistorial, conservarCambios = true) {
+  const ficha = $("#ficha");
+  const y = ficha.scrollTop;
+  const final = alFinal(ficha);
+  const historial = $(selectorHistorial, ficha);
+  const enfocado = document.activeElement;
+  const seleccion = enfocado && [enfocado.selectionStart, enfocado.selectionEnd];
+  const borrador = $$("input,textarea,select", ficha).filter((el) => {
+    if (el.type === "checkbox") return el.checked !== el.defaultChecked;
+    if (el.tagName === "SELECT") return el.value !== (el.querySelector("option[selected]") || el.options[0]).value;
+    return el.value !== el.defaultValue;
+  });
+  abrir(id);
+  const reemplazo = $(selectorHistorial, ficha);
+  if (!reemplazo) return;
+  if (historial?.dataset.abierto) {
+    reemplazo.replaceWith(historial);
+    if (selectorHistorial === "#chat" && historial.dataset.cargado && $("#ver-chat")) $("#ver-chat").hidden = true;
+  }
+  if (conservarCambios) for (const anterior of borrador) {
+    const campo = document.getElementById(anterior.id);
+    if (!campo) continue;
+    if (campo.type === "checkbox") campo.checked = anterior.checked;
+    else campo.value = anterior.value;
+  }
+  if (enfocado?.id && !enfocado.isConnected) {
+    const campo = document.getElementById(enfocado.id);
+    campo?.focus({ preventScroll: true });
+    if (campo && seleccion[0] != null) campo.setSelectionRange(...seleccion);
+  }
+  ficha.scrollTop = final && historial?.dataset.abierto ? ficha.scrollHeight : y;
+}
 function telWa(t) { let d = (t || "").replace(/\D/g, ""); if (d.length === 9) d = "34" + d; return d.length >= 11 ? d : ""; }
 
 function abrirFicha(id) {
-  const l = estado.leads.find((x) => x.id === id);
+  const l = estado.leads.find((x) => String(x.id) === String(id));
   if (!l) return;
-  fichaAbierta = id;
+  fichaAbierta = { tipo: "cliente", id: l.id };
   const wa = telWa(l.telefono);
   const saludo = encodeURIComponent(`Buenas${l.nombre ? " " + l.nombre.split(" ")[0] : ""}!! Soy Javi de Wonkru`);
   const pruebas = clasesPrueba(l);
@@ -540,7 +714,7 @@ function abrirFicha(id) {
       <dt>Objetivo</dt><dd>${esc(l.objetivo || "—")}</dd>
       <dt>Experiencia</dt><dd>${esc(l.experiencia || "—")}</dd>
       <dt>Le frena</dt><dd>${esc(l.obstaculo || "—")}</dd>
-      <dt>Le interesa</dt><dd>${esc(l.producto_interes || "—")}</dd>
+      <dt>Le interesa</dt><dd>${esc(nombreLinea(l.producto_interes) || "—")}</dd>
       <dt>Cita</dt><dd>${esc(fFechaHora(l.cita))}${l.cita ? (l.reserva_pagada ? " · pagada" : " · sin pagar") : ""}</dd>
       ${pruebas.map((p) => `<dt>Clase prueba</dt><dd>${esc(p.clase)} · ${esc(fFechaHora(p.fecha))}</dd>`).join("")}
       <dt>Origen</dt><dd>${esc([l.canal, l.anuncio_origen].filter(Boolean).join(" · ") || "—")}</dd>
@@ -560,7 +734,7 @@ function abrirFicha(id) {
 
     <div class="grupo"><span class="label">Resumen de la conversación</span>
       <div id="resumen">${l.resumen ? `<div class="resumen">${esc(l.resumen)}</div><div class="muted" style="font-size:.75rem;margin-top:4px">${esc(hace(l.resumen_en))}</div>` : `<div class="muted" style="font-size:.88rem">${l.mensajes ? "Aún sin resumen." : "No ha escrito en el chat."}</div>`}</div>
-      ${l.mensajes ? `<div class="botones"><button class="btn ghost small" id="resumir">${l.resumen ? "Actualizar resumen" : "Resumir con Claude"}</button><button class="btn ghost small" id="ver-chat">Ver chat completo (${l.mensajes})</button></div>` : ""}
+      ${l.mensajes ? `<div class="botones"><button class="btn ghost small" id="resumir">${l.resumen ? "Actualizar resumen" : "Resumir con Claude"}</button><button class="btn ghost small" id="ver-chat">Ver chat completo (${esc(l.mensajes)})</button></div>` : ""}
       <div id="chat" class="burbujas"></div>
     </div>`;
   document.body.classList.add("abierta");
@@ -568,7 +742,7 @@ function abrirFicha(id) {
   $("#cerrar").onclick = cerrarFicha;
   $("#guardar").onclick = () => guardarFicha(l);
   const r = $("#resumir"); if (r) r.onclick = () => resumir(l, r);
-  const v = $("#ver-chat"); if (v) v.onclick = () => verChat(l, v);
+  const v = $("#ver-chat"); if (v) v.onclick = () => verChat(l).catch((e) => toast(e.message));
 }
 async function guardarFicha(l) {
   const b = $("#guardar"); b.disabled = true;
@@ -582,27 +756,48 @@ async function guardarFicha(l) {
   if (!Object.keys(cambios).length) { b.disabled = false; toast("No hay cambios"); return; }
   try {
     const { lead } = await api("actualizar", { id: l.id, ...cambios });
-    Object.assign(l, lead);
-    pintarTodo(); abrirFicha(l.id); toast("Guardado");
+    const actual = estado.leads.find((x) => x.id === l.id);
+    if (actual) Object.assign(actual, lead);
+    pintarSinMover(pintarTodo);
+    if (fichaAbierta?.tipo === "cliente" && fichaAbierta.id === l.id) refrescarFicha(abrirFicha, l.id, "#chat", false);
+    pedirActualizacion(true);
+    toast("Guardado");
   } catch (e) { toast(e.message); b.disabled = false; }
 }
 async function resumir(l, b) {
   b.disabled = true; b.textContent = "Resumiendo…";
   try {
     const r = await api("resumir", { sesion: l.sesion });
-    l.resumen = r.resumen; l.resumen_en = r.resumen_en;
-    $("#resumen").innerHTML = `<div class="resumen">${esc(r.resumen)}</div>`;
-    b.textContent = "Actualizar resumen"; pintarChats();
+    const actual = estado.leads.find((x) => x.id === l.id);
+    if (actual) Object.assign(actual, { resumen: r.resumen, resumen_en: r.resumen_en });
+    if (fichaAbierta?.tipo === "cliente" && fichaAbierta.id === l.id) refrescarFicha(abrirFicha, l.id, "#chat");
+    pintarSinMover(pintarChats);
+    pedirActualizacion(true);
   } catch (e) { toast(e.message); b.textContent = "Resumir con Claude"; }
   b.disabled = false;
 }
-async function verChat(l, b) {
-  b.disabled = true;
+const peticionesHistorial = new WeakMap();
+async function verChat(l, peticion) {
+  const chat = $("#chat");
+  if (!chat) return;
+  peticion ||= api("chat", { sesion: l.sesion });
+  chat.dataset.abierto = "true";
+  peticionesHistorial.set(chat, peticion);
+  const b = $("#ver-chat");
+  if (b) b.disabled = true;
   try {
-    const { mensajes } = await api("chat", { sesion: l.sesion });
-    $("#chat").innerHTML = mensajes.map((m) => `<div class="msg ${m.rol === "user" ? "user" : "assistant"}">${esc(m.texto)}<small>${esc(fFechaHora(m.creado))}${m.rol !== "user" && m.agente ? " · " + esc({ reto: "Reto", box: "Box", enrutador: "Bienvenida" }[m.agente] || m.agente) : ""}</small></div>`).join("") || `<div class="muted">Sin mensajes.</div>`;
-    b.style.display = "none";
-  } catch (e) { toast(e.message); b.disabled = false; }
+    const { mensajes } = await peticion;
+    if (!chat.isConnected || peticionesHistorial.get(chat) !== peticion) return;
+    const ficha = $("#ficha");
+    const seguirFinal = alFinal(ficha);
+    chat.dataset.cargado = "true";
+    chat.innerHTML = mensajes.map((m) => `<div class="msg ${m.rol === "user" ? "user" : "assistant"}">${esc(m.texto)}<small>${esc(fFechaHora(m.creado))}${m.rol !== "user" && m.agente ? " · " + esc({ reto: "Reto", box: "Tarifas", enrutador: "Bienvenida" }[m.agente] || m.agente) : ""}</small></div>`).join("") || `<div class="muted">Sin mensajes.</div>`;
+    if ($("#ver-chat")) $("#ver-chat").hidden = true;
+    if (seguirFinal) ficha.scrollTop = ficha.scrollHeight;
+    if (chatsNuevos.delete(l.sesion)) pintarSinMover(pintarChats);
+  } finally {
+    if (peticionesHistorial.get(chat) === peticion && chat.isConnected && $("#ver-chat")) $("#ver-chat").disabled = false;
+  }
 }
 
 // ---------- Socios (agente de seguimiento) ----------
@@ -610,10 +805,12 @@ let socios = { socios: [], envios_activos: false, respuestas_activas: false, err
 let filtroSocios = "todos";
 const TIPO = { bienvenida: "Primera clase", semanal: "Semanal", ausencia: "Ausencia" };
 const fFecha = (d) => d ? fmt(d.length === 10 ? d + "T12:00:00Z" : d, { day: "numeric", month: "short" }) : "—";
-async function cargarSocios() {
-  try { socios = { ...(await api("panel_datos", { ver_pruebas: verPruebas }, FUNCION_SOCIOS)), error: null }; }
-  catch (e) { socios = { socios: [], error: e.message }; }
-  pintarSocios();
+async function cargarSocios(version) {
+  const d = await api("panel_datos", { ver_pruebas: verPruebas, refrescar: false }, FUNCION_SOCIOS);
+  if (version !== versionDatos) return;
+  socios = d;
+  pintarSinMover(pintarSocios);
+  if (fichaAbierta?.tipo === "socio") refrescarFicha(abrirSocio, fichaAbierta.id, "#s-historial");
 }
 function estadoSocio(s) {
   if (s.javi_al_mando) return `<span class="chip aviso">Llevas tú la conversación</span>`;
@@ -642,7 +839,7 @@ function pintarSocios() {
     <div class="fechas"><span>1ª asistencia<br><b>${esc(fFecha(s.primera_asistencia))}</b></span><span>Última<br><b>${esc(fFecha(s.ultima_asistencia))}${s.siete_dias ? " ⏳" : ""}</b></span>
       <span>Último mensaje<br><b>${esc(s.ultimo_mensaje_en ? hace(s.ultimo_mensaje_en) : "—")}</b></span>
       <span>Próximo<br><b>${s.proximo_seguimiento ? esc(`${TIPO[s.proximo_tipo] || ""} ${fFechaHora(s.proximo_seguimiento)}`) : "—"}</b></span>
-      <span>Respuestas<br><b>${s.respuestas || 0}</b></span></div>
+      <span>Respuestas<br><b>${esc(s.respuestas || 0)}</b></span></div>
   </button>`).join("") : `<div class="vacio">${lista.length ? "Nadie con este filtro." : "Todavía no hay socios en el seguimiento."}</div>`;
 }
 $("#filtro-socios").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; filtroSocios = b.dataset.f; $$("#filtro-socios button").forEach((x) => x.classList.toggle("activa", x === b)); pintarSocios(); });
@@ -650,9 +847,20 @@ $("#buscar-socio").addEventListener("input", pintarSocios);
 $("#socios").addEventListener("click", (e) => { const b = e.target.closest("[data-socio]"); if (b) abrirSocio(b.dataset.socio); });
 
 function abrirSocio(id) {
-  const s = (socios.socios || []).find((x) => x.user_id === id);
-  if (!s) return;
-  const wa = s.telefono && !s.telefono.startsWith("000") ? s.telefono : "";
+  const s = (socios.socios || []).find((x) => String(x.user_id) === String(id));
+  const ficha = $("#ficha");
+  fichaAbierta = { tipo: "socio", id };
+  document.body.classList.add("abierta");
+  ficha.scrollTop = 0;
+  if (!s) {
+    const mensaje = mensajesSeguimiento.find((m) => String(m.user_id) === String(id));
+    ficha.innerHTML = `<div class="cab"><h3>${esc(mensaje?.nombre || "Socio")}</h3>
+      <button class="btn ghost small" id="cerrar">Cerrar</button></div>
+      <div id="s-historial" class="burbujas"></div>`;
+    $("#cerrar").onclick = cerrarFicha;
+    return;
+  }
+  const wa = s.telefono && !s.telefono.startsWith("000") ? telWa(s.telefono) : "";
   $("#ficha").innerHTML = `
     <div class="cab"><div><h3>${esc(s.nombre || "Sin nombre")}</h3><div style="margin-top:6px">${estadoSocio(s)}</div></div>
       <button class="btn ghost small" id="cerrar">Cerrar</button></div>
@@ -696,26 +904,317 @@ function abrirSocio(id) {
     if (!Object.keys(c).length) { toast("No hay cambios"); return; }
     guardarSocio(s, c);
   };
-  $("#s-chat").onclick = async () => {
-    try {
-      const m = await api("panel_chat", { user_id: s.user_id }, FUNCION_SOCIOS);
-      $("#s-historial").innerHTML = m.map((x) => `<div class="msg ${x.rol === "socio" ? "user" : x.rol === "sistema" ? "sistema" : "assistant"}">${esc(x.texto)}<small>${esc(fFechaHora(x.creado))}${x.plantilla ? " · plantilla " + esc(x.plantilla) : ""}${x.estado === "simulado" ? " · simulado (no enviado)" : x.estado === "fallido" ? " · no enviado" : ""}</small></div>`).join("") || `<div class="muted">Sin mensajes todavía.</div>`;
-    } catch (e) { toast(e.message); }
-  };
+  $("#s-chat").onclick = () => verHistorialSocio(id).catch((e) => toast(e.message));
+}
+async function verHistorialSocio(id) {
+  const historial = $("#s-historial");
+  if (!historial) return;
+  const peticion = api("panel_chat", { user_id: id }, FUNCION_SOCIOS);
+  peticionesHistorial.set(historial, peticion);
+  historial.dataset.abierto = "true";
+  const mensajes = await peticion;
+  if (!historial.isConnected || peticionesHistorial.get(historial) !== peticion) return;
+  const ficha = $("#ficha");
+  const seguirFinal = alFinal(ficha);
+  historial.innerHTML = mensajes.map((x) => `<div class="msg ${x.rol === "socio" ? "user" : x.rol === "sistema" ? "sistema" : "assistant"}">${esc(x.texto)}<small>${esc(fFechaHora(x.creado))}${x.plantilla ? " · plantilla " + esc(x.plantilla) : ""}${x.estado === "simulado" ? " · simulado (no enviado)" : x.estado === "fallido" ? " · no enviado" : ""}</small></div>`).join("") || `<div class="muted">Sin mensajes todavía.</div>`;
+  if (seguirFinal) ficha.scrollTop = ficha.scrollHeight;
 }
 async function guardarSocio(s, cambios) {
+  const b = $("#s-guardar");
+  const resuelto = $("#s-resuelto");
+  b.disabled = true;
+  if (resuelto) resuelto.disabled = true;
   try {
     const n = await api("panel_actualizar", { user_id: s.user_id, ...cambios }, FUNCION_SOCIOS);
-    Object.assign(s, n); await cargarSocios(); abrirSocio(s.user_id); toast("Guardado");
+    const actual = (socios.socios || []).find((x) => x.user_id === s.user_id);
+    if (actual) Object.assign(actual, n);
+    pintarSinMover(pintarSocios);
+    if (fichaAbierta?.tipo === "socio" && String(fichaAbierta.id) === String(s.user_id)) refrescarFicha(abrirSocio, s.user_id, "#s-historial", false);
+    pedirActualizacion(true);
+    toast("Guardado");
   } catch (e) { toast(e.message); }
+  finally {
+    b.disabled = false;
+    if (resuelto) resuelto.disabled = false;
+  }
 }
 
+// ---------- Mensajes de seguimiento ----------
+const ROLES = { socio: "Socio", agente: "Asistente", javi: "Javi", sistema: "Sistema" };
+Object.assign(TIPO, { respuesta: "Respuesta", entrante: "Entrante", aviso: "Aviso" });
+let mensajesSeguimiento = [], ultimoSeguimiento = 0, seguimientoCargado = false;
+
+function pintarSeguimiento() {
+  const filtro = $("#filtro-seguimiento").value;
+  const mensajes = mensajesSeguimiento.filter((m) =>
+    !filtro || (m.rol === filtro && (filtro !== "agente" || ["enviado", "simulado", "fallido"].includes(m.estado)))
+  );
+  $("#seguimiento").innerHTML = mensajes.length ? mensajes.map((m) => `<button class="tarjeta" data-socio="${esc(m.user_id)}">
+    <div class="linea1"><span class="nombre">${esc(m.nombre || "Sin nombre")}</span><span class="muted">${esc(hace(m.creado))}</span></div>
+    <div class="linea2">${esc(ROLES[m.rol] || "—")}${TIPO[m.tipo] ? " · " + esc(TIPO[m.tipo]) : ""}
+      ${m.estado === "simulado" ? '<span class="chip aviso">Simulado</span>' : m.estado === "fallido" ? '<span class="chip mal">Fallido</span>' : ""}</div>
+    <div class="linea2 texto-seguimiento">${esc(m.texto)}</div>
+  </button>`).join("") : `<div class="vacio">${seguimientoCargado ? "No hay mensajes con este filtro." : "Cargando mensajes…"}</div>`;
+}
+$("#filtro-seguimiento").addEventListener("change", pintarSeguimiento);
+$("#seguimiento").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-socio]");
+  if (!b) return;
+  abrirSocio(b.dataset.socio);
+  verHistorialSocio(b.dataset.socio).then(() => {
+    if (fichaAbierta?.tipo === "socio" && fichaAbierta.id === b.dataset.socio) $("#s-historial")?.scrollIntoView({ block: "start" });
+  }).catch((error) => toast(error.message));
+});
+
+async function cargarSeguimiento(version, avisar) {
+  const d = await api("seguimiento", { ver_pruebas: verPruebas, desde: ultimoSeguimiento });
+  if (version !== versionDatos) return;
+  const conocidos = new Map(mensajesSeguimiento.map((m) => [String(m.id), m]));
+  const nuevos = new Map(d.mensajes.filter((m) => !conocidos.has(String(m.id))).map((m) => [String(m.id), m]));
+  if (fichaAbierta?.tipo === "socio" && $("#s-historial")?.dataset.abierto &&
+      d.mensajes.some((m) => String(m.user_id) === String(fichaAbierta.id))) {
+    await verHistorialSocio(fichaAbierta.id);
+    if (version !== versionDatos) return;
+  }
+  for (const m of d.mensajes) conocidos.set(String(m.id), m);
+  mensajesSeguimiento = [...conocidos.values()].sort((a, b) => new Date(b.creado) - new Date(a.creado) || Number(b.id) - Number(a.id));
+  ultimoSeguimiento = d.ultimo_id || ultimoSeguimiento;
+  seguimientoCargado = true;
+  pintarSinMover(pintarSeguimiento);
+  if (avisar) for (const m of nuevos.values()) {
+    if (m.rol === "socio") avisarEnDispositivo("Un socio ha respondido", "seguimiento", m.id);
+  }
+}
+
+// ---------- Instalación y avisos ----------
+const modoApp = matchMedia("(display-mode: standalone)");
+const ua = navigator.userAgent;
+const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+const safariMac = /Macintosh.*Version\/.*Safari/.test(ua) && !ios;
+let instalacion = null, instalada = false, registro = null;
+const permiteAvisos = () => registro && "Notification" in window && Notification.permission === "granted";
+function pintarInstalacion() {
+  const visible = !instalada && !modoApp.matches && !navigator.standalone && (instalacion || ios || safariMac);
+  $("#btn-instalar").hidden = !visible;
+  if (!visible) $("#nota-instalar").hidden = true;
+}
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  instalacion = e;
+  pintarInstalacion();
+});
+window.addEventListener("appinstalled", () => { instalada = true; instalacion = null; pintarInstalacion(); });
+modoApp.addEventListener("change", pintarInstalacion);
+$("#btn-instalar").addEventListener("click", async () => {
+  if (instalacion) {
+    const evento = instalacion;
+    instalacion = null;
+    try {
+      await evento.prompt();
+      if ((await evento.userChoice).outcome === "accepted") instalada = true;
+    } catch { toast("No se ha podido abrir la instalación"); }
+    pintarInstalacion();
+    return;
+  }
+  const nota = $("#nota-instalar");
+  nota.textContent = ios ? "Pulsa Compartir y luego 'Añadir a pantalla de inicio'" : "Archivo > Añadir al Dock";
+  nota.hidden = !nota.hidden;
+});
+
+function pintarAvisos() {
+  const b = $("#btn-avisos");
+  b.hidden = !registro || !("Notification" in window);
+  if (b.hidden) return;
+  b.textContent = permiteAvisos() ? "Avisos activos" : "Activar avisos";
+  b.disabled = !!permiteAvisos();
+}
+$("#btn-avisos").addEventListener("click", async () => {
+  try {
+    const permiso = await Notification.requestPermission();
+    pintarAvisos();
+    if (permiso === "denied") toast("Puedes permitir los avisos en los ajustes del navegador.");
+  } catch { toast("No se han podido activar los avisos"); }
+});
+function avisarEnDispositivo(titulo, zona, id) {
+  if (!permiteAvisos()) return;
+  registro.showNotification(titulo, {
+    icon: "/panel/iconos/icono-192.png",
+    body: zona === "seguimiento" ? "Abre Wonkru CRM para leer la respuesta." : "Abre Wonkru CRM para ver la ficha.",
+    tag: zona + "-" + id,
+    data: zona,
+  }).catch(() => {});
+}
+
+// ---------- Actualizaciones ----------
+let timerNovedades, enCurso = false, pendiente = false, manual = false, forzar = false;
+let ultimaConsulta = 0, sinConexion = false, espera = 10000;
+let leadsVistos = null, sociosVistos = null, seguimientoVisto = null;
+
+function reiniciarNovedades() {
+  versionDatos++;
+  clearTimeout(timerNovedades);
+  leadsVistos = sociosVistos = seguimientoVisto = null;
+  ultimaConsulta = 0;
+  sinConexion = false;
+  espera = 10000;
+  pintarConexion();
+}
+function pintarConexion() {
+  const el = $("#estado-vivo");
+  el.classList.toggle("en-vivo", !sinConexion && !!ultimaConsulta);
+  el.textContent = sinConexion ? "Sin conexión" : ultimaConsulta
+    ? `En vivo · actualizado hace ${Math.floor((Date.now() - ultimaConsulta) / 1000)} s`
+    : "Conectando…";
+}
+
+async function cargarClientes(version, novedades, anterior) {
+  const { leads, resumenGuardado, stripe } = await api("datos");
+  if (version !== versionDatos) return;
+  const antiguos = new Map(estado.leads.map((l) => [String(l.id), l]));
+  const recienLlegados = anterior && Number(novedades?.leads) > Number(anterior.leads)
+    ? leadsValidos(leads).filter((l) => !antiguos.has(String(l.id)))
+    : [];
+  const pendientesChat = new Map();
+  if (anterior && novedades && novedades.ultimo_mensaje_id !== anterior.ultimo_mensaje_id) {
+    await Promise.all(leadsValidos(leads).filter((l) => {
+      const viejo = antiguos.get(String(l.id));
+      return l.mensajes > 0 && (l.sesion === novedades.ultimo_mensaje_sesion ||
+        (l.ultimo_mensaje && l.ultimo_mensaje !== viejo?.ultimo_mensaje));
+    }).map(async (l) => {
+      const chat = api("chat", { sesion: l.sesion });
+      pendientesChat.set(l.sesion, chat);
+      const { mensajes } = await chat;
+      if (version !== versionDatos) return;
+      const previo = antiguos.get(String(l.id))?.ultimo_mensaje;
+      const aumento = Number(l.mensajes) - Number(antiguos.get(String(l.id))?.mensajes || 0);
+      const recibidos = previo
+        ? mensajes.filter((m, i) => +new Date(m.creado) > +new Date(previo) || i >= mensajes.length - aumento)
+        : mensajes.slice(-1);
+      if (recibidos.some((m) => m.rol === "user")) chatsNuevos.add(l.sesion);
+    }));
+  }
+  if (version !== versionDatos) return;
+  Object.assign(estado, { leads, resumenGuardado, stripe });
+  pintarSinMover(pintarTodo);
+  if (fichaAbierta?.tipo === "cliente") {
+    const l = leads.find((x) => x.id === fichaAbierta.id);
+    if (l) {
+      refrescarFicha(abrirFicha, l.id, "#chat");
+      if ($("#chat")?.dataset.abierto) await verChat(l, pendientesChat.get(l.sesion)).catch((e) => toast(e.message));
+    } else cerrarFicha();
+  }
+  if (version !== versionDatos || !recienLlegados.length) return;
+  const nuevos = recienLlegados.sort((a, b) => new Date(a.creado) - new Date(b.creado));
+  actualizarContador(clientesNuevos + nuevos.length);
+  toast("Nuevo cliente: " + (nuevos[nuevos.length - 1].nombre || "Sin nombre"));
+  for (const l of nuevos) avisarEnDispositivo("Nuevo cliente", "clientes", l.id);
+}
+
+async function cargarPagos(version) {
+  const d = await api("pagos");
+  if (version !== versionDatos) return;
+  estado.pagos = d;
+  pintarSinMover(() => { pintarPagos(); pintarInicio(); });
+}
+
+function pedirActualizacion(completa = false, mostrarToast = false) {
+  if (!sesion) return;
+  forzar ||= completa;
+  manual ||= mostrarToast;
+  if (enCurso) { pendiente ||= completa; return; }
+  clearTimeout(timerNovedades);
+  if (document.hidden && !permiteAvisos() && !forzar) return;
+  consultarNovedades();
+}
+async function consultarNovedades() {
+  enCurso = true;
+  const version = versionDatos;
+  const completa = forzar;
+  const mostrarToast = manual;
+  forzar = manual = false;
+  try {
+    let n, errorNovedades;
+    try { n = await api("novedades", { ver_pruebas: verPruebas }); }
+    catch (e) { errorNovedades = e; }
+    if (version !== versionDatos) return;
+    const cambiosClientes = n && (!leadsVistos || n.leads !== leadsVistos.leads ||
+      n.leads_actualizado !== leadsVistos.leads_actualizado || n.ultimo_mensaje_id !== leadsVistos.ultimo_mensaje_id);
+    const tareas = [];
+    if (completa || cambiosClientes || !leadsVistos) {
+      tareas.push(cargarClientes(version, n, leadsVistos).then(() => {
+        if (version === versionDatos && n) leadsVistos = n;
+      }));
+      tareas.push(cargarPagos(version).catch((e) => {
+        if (version !== versionDatos) return;
+        if (!estado.pagos) {
+          estado.pagos = { error: e.message, pagos: [] };
+          pintarSinMover(pintarPagos);
+        }
+      }));
+    }
+    if (completa || !sociosVistos || (n && n.socios_huella !== sociosVistos.socios_huella)) {
+      tareas.push(cargarSocios(version).then(() => {
+        if (version === versionDatos && n) sociosVistos = n;
+      }));
+    }
+    if (completa || !seguimientoVisto || (n && n.ultimo_seguimiento_id !== seguimientoVisto.ultimo_seguimiento_id)) {
+      tareas.push(cargarSeguimiento(version, !!seguimientoVisto).then(() => {
+        if (version === versionDatos && n) seguimientoVisto = n;
+      }));
+    }
+    const resultados = await Promise.allSettled(tareas);
+    if (version !== versionDatos) return;
+    const fallo = errorNovedades || resultados.find((r) => r.status === "rejected")?.reason;
+    if (fallo) throw fallo;
+    ultimaConsulta = Date.now();
+    sinConexion = false;
+    espera = 10000;
+    if (mostrarToast) toast("Actualizado");
+  } catch (e) {
+    espera = sinConexion ? Math.min(60000, espera * 2) : 10000;
+    sinConexion = true;
+    if (mostrarToast) toast(e.message);
+  } finally {
+    enCurso = false;
+    pintarConexion();
+    if (pendiente) {
+      pendiente = false;
+      pedirActualizacion();
+    } else if (sesion && (!document.hidden || permiteAvisos())) {
+      timerNovedades = setTimeout(pedirActualizacion, espera);
+    }
+  }
+}
+
+function alVolver() {
+  pintarConexion();
+  pedirActualizacion();
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) alVolver();
+  else if (!permiteAvisos()) clearTimeout(timerNovedades);
+});
+window.addEventListener("focus", alVolver);
+window.addEventListener("online", alVolver);
+window.addEventListener("offline", () => { if (sesion) { sinConexion = true; pintarConexion(); } });
+setInterval(() => { if (sesion && !document.hidden) pintarConexion(); }, 1000);
+
 // ---------- Arranque ----------
+pintarInstalacion();
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/panel/sw.js", { scope: "/panel/" })
+    .then(() => navigator.serviceWorker.ready)
+    .then((r) => { registro = r; pintarAvisos(); })
+    .catch(() => {});
+}
+function abrirDesdeUrl() {
+  const v = location.hash.slice(1);
+  if ([...VISTAS_CLIENTES, ...VISTAS_SOCIOS].includes(v)) irA(v);
+}
+window.addEventListener("hashchange", abrirDesdeUrl);
 try { sesion = JSON.parse(localStorage.getItem(CLAVE_SESION) || "null"); } catch { sesion = null; }
-const inicial = (location.hash || "").slice(1);
-if (["inicio", "crm", "agenda", "pagos", "socios", "chats"].includes(inicial)) irA(inicial);
+abrirDesdeUrl();
 if (sesion) arrancar(); else salir();
-setInterval(() => { if (sesion && document.visibilityState === "visible") cargar().catch(() => {}); }, 120000);
 })();
 </script>
 </body>
