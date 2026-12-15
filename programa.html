@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Reto Wonkru 12 · Wonkru Training Box</title>
-<meta name="description" content="Reto Wonkru 12 en Wonkru Training Box (Utebo): 12 semanas: entrenamiento, nutrición y seguimiento. Habla con Javi y reserva tu valoración.">
+<meta name="description" content="Reto Wonkru 12 en Wonkru Training Box (Utebo): Empieza en enero de 2027. 12 semanas de entrenamiento, nutrición y seguimiento. Habla con Javi y reserva tu valoración.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="cat-badge.webp" type="image/webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -131,7 +131,7 @@ footer nav{display:flex;gap:18px;margin-left:auto}
 
 <section class="hero"><div class="wrap">
   <div>
-    <p class="label">Reto Wonkru 12 · Utebo</p>
+    <p class="label">Reto Wonkru 12 · Utebo · Inicio en enero de 2027</p>
     <h1 style="margin-top:14px">12 semanas para <em>empezar en serio</em></h1>
     <p class="lede">Entrenamiento, nutrición y seguimiento en un mismo sitio. Tú vienes a entrenar y nosotros nos encargamos del plan, de ajustarlo y de que no lo dejes.</p>
     <ul>
@@ -241,11 +241,14 @@ footer nav{display:flex;gap:18px;margin-left:auto}
   }
   function guardar(rol, t) { historial.push([rol, t, Date.now()]); localStorage.setItem("wk_chat", JSON.stringify(historial.slice(-80))); }
 
-  // Meta: un solo evento Lead por persona (chat o formulario). fbq solo existe si ha aceptado las cookies
-  function marcarLead(via) {
+  // Solo el formulario confirma el alta. El chat devuelve texto, así que no cuenta como Lead.
+  function marcarLead() {
     try {
       if (localStorage.getItem("wk_lead") || localStorage.getItem("wk_cookies") !== "si") return;
-      if (window.fbq) { fbq("track", "Lead", { content_name: via }); localStorage.setItem("wk_lead", via); }
+      if (window.fbq) {
+      fbq("track", "Lead", { content_name: "formulario" }, { eventID: sesionFormulario });
+      localStorage.setItem("wk_lead", "formulario");
+    }
     } catch {}
   }
   document.getElementById("borrar").addEventListener("click", () => {
@@ -277,8 +280,7 @@ footer nav{display:flex;gap:18px;margin-left:auto}
       esc.remove();
       if (j.respuesta) {
         pintar("bot", j.respuesta); guardar("bot", j.respuesta);
-        if (r.ok && /(?:\+?34[\s.-]?)?[67](?:[\s.-]?\d){8}/.test(t)) marcarLead("chat");
-      }
+        }
       else if (j.error && r.status === 429) pintar("bot", j.error);
       else pintar("bot", "Uy, se me ha colgado esto. Prueba otra vez en un momento o escríbeme por WhatsApp: " + WHATSAPP);
     } catch {
@@ -324,20 +326,33 @@ footer nav{display:flex;gap:18px;margin-left:auto}
 
   // Formulario corto
   const corto = document.getElementById("corto");
+  const sesionFormulario = "f-" + nuevoId();
+  const botonFormulario = corto.querySelector("button");
   corto.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const f = new FormData(corto); const b = corto.querySelector("button"); b.disabled = true;
+    if (botonFormulario.disabled || corto.hidden) return;
+    botonFormulario.disabled = true;
+    const f = new FormData(corto);
     try {
       const r = await fetch(URL_AGENTE, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: "Bearer " + CLAVE, apikey: CLAVE },
-        body: JSON.stringify({ tipo: "formulario", sesion: "f-" + nuevoId(), origen, nombre: f.get("nombre"), telefono: f.get("telefono"), objetivo: f.get("objetivo") }),
+        body: JSON.stringify({ tipo: "formulario", sesion: sesionFormulario, origen, nombre: f.get("nombre"), telefono: f.get("telefono"), objetivo: f.get("objetivo") }),
       });
-      if (r.status === 429) { const j = await r.json().catch(() => ({})); alert(j.error || "Ahora mismo no puedo recibirlo. Escríbeme por WhatsApp al 628 319 570"); b.disabled = false; return; }
-      if (!r.ok) throw new Error();
-      corto.hidden = true; document.getElementById("ok").hidden = false;
-      marcarLead("formulario");
-    } catch { alert("No se ha podido enviar. Escríbeme por WhatsApp al 628 319 570"); b.disabled = false; }
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 429) {
+        alert(j.error || "Ahora mismo no puedo recibirlo. Escríbeme por WhatsApp al 628 319 570");
+        return;
+      }
+      if (!r.ok || j.ok !== true) throw new Error();
+      corto.hidden = true;
+      document.getElementById("ok").hidden = false;
+      marcarLead();
+    } catch {
+      alert("No se ha podido enviar. Escríbeme por WhatsApp al 628 319 570");
+    } finally {
+      botonFormulario.disabled = corto.hidden;
+    }
   });
 })();
 </script>
