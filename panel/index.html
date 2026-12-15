@@ -58,7 +58,7 @@ section.vista.activa{display:block}
 .titulo{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:4px 0 14px}
 .titulo h2{font-size:1.5rem}
 
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(20,20,20,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(20,20,20,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav.tabs button{background:none;border:0;height:var(--tabh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.72rem;color:var(--muted);cursor:pointer}
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button.activa{color:var(--sage)}
@@ -137,6 +137,14 @@ table.pagos th,table.pagos td{text-align:left;padding:8px 6px;border-bottom:1px 
 table.pagos td.n{text-align:right;font-variant-numeric:tabular-nums}
 .check{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
 .check input{width:auto}
+/* Socios */
+.chip.ok{border-color:#3d5a2c;color:#BFCD96}
+.chip.mal{border-color:#6b2a26;color:#ffb4ae}
+.chip.aviso{border-color:#5c4b17;color:#F2C230}
+.fechas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;font-size:.78rem;color:var(--muted);margin-top:6px}
+@media(min-width:760px){.fechas{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.fechas b{color:var(--ink);font-weight:500}
+.msg.sistema{align-self:center;background:none;border:1px dashed var(--line);font-size:.78rem;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -202,7 +210,18 @@ table.pagos td.n{text-align:right;font-variant-numeric:tabular-nums}
       <div class="lista" id="chats"></div>
     </section>
 
-    <label class="check" style="margin-top:28px"><input type="checkbox" id="ver-pruebas"> Mostrar chats de prueba</label>
+    <section class="vista" id="v-socios">
+      <div class="titulo"><h2>Seguimiento de socios</h2></div>
+      <div id="socios-estado"></div>
+      <div class="kpis" id="socios-kpis" style="margin-top:12px"></div>
+      <div class="filtros" style="margin-top:16px">
+        <div class="toggle" id="filtro-socios"><button data-f="todos" class="activa">Todos</button><button data-f="atencion">Atención</button><button data-f="ausentes">7 días sin venir</button><button data-f="sin">Sin consentimiento</button></div>
+        <input type="search" id="buscar-socio" placeholder="Buscar socio…">
+      </div>
+      <div class="lista" id="socios"></div>
+    </section>
+
+    <label class="check" style="margin-top:28px"><input type="checkbox" id="ver-pruebas"> Mostrar chats y socios de prueba</label>
   </main>
 
   <nav class="tabs" id="tabs">
@@ -210,6 +229,7 @@ table.pagos td.n{text-align:right;font-variant-numeric:tabular-nums}
     <button data-v="crm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.6 5.2"/></svg>CRM</button>
     <button data-v="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</button>
     <button data-v="pagos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M2.5 10h19M6.5 15h4"/></svg>Pagos</button>
+    <button data-v="socios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg>Socios</button>
     <button data-v="chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg>Chats</button>
   </nav>
 
@@ -224,6 +244,7 @@ table.pagos td.n{text-align:right;font-variant-numeric:tabular-nums}
 const SUPABASE = "https://breumhvhsutmfhtyroma.supabase.co";
 const ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJyZXVtaHZoc3V0bWZodHlyb21hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzI1ODQsImV4cCI6MjExMTU0ODU4NH0.COLT_sc8jHI0TfKhlc02orlYjJY6A-pRf-fUF15M71g";
 const FUNCION = SUPABASE + "/functions/v1/panel-crm";
+const FUNCION_SOCIOS = SUPABASE + "/functions/v1/agente-socios";
 const CLAVE_SESION = "wonkru-panel-sesion";
 const ESTADOS = ["Nuevo", "Cualificado", "Cita propuesta", "Reserva pagada", "Asistió", "Cliente", "Perdido", "Frío"];
 const COLORES = { "Nuevo": "#A6A39B", "Cualificado": "#17B2A2", "Cita propuesta": "#F2C230", "Reserva pagada": "#BFCD96", "Asistió": "#7FB3F5", "Cliente": "#5BD08A", "Perdido": "#E5534B", "Frío": "#6C7A89" };
@@ -299,9 +320,9 @@ async function token() {
   }
   return sesion.token;
 }
-async function api(accion, extra = {}) {
+async function api(accion, extra = {}, url = FUNCION) {
   const t = await token();
-  const r = await fetch(FUNCION, { method: "POST", headers: { authorization: "Bearer " + t, apikey: ANON, "content-type": "application/json" }, body: JSON.stringify({ accion, ...extra }) });
+  const r = await fetch(url, { method: "POST", headers: { authorization: "Bearer " + t, apikey: ANON, "content-type": "application/json" }, body: JSON.stringify({ accion, ...extra }) });
   const j = await r.json().catch(() => ({}));
   if (r.status === 401 || r.status === 403) { salir(j.error || "Sin acceso"); throw new Error(j.error || "Sin acceso"); }
   if (!r.ok) throw new Error(j.error || "Error del servidor");
@@ -338,6 +359,7 @@ async function cargar() {
   estado.leads = d.leads; estado.resumenGuardado = d.resumenGuardado; estado.stripe = d.stripe;
   pintarTodo();
   cargarPagos();
+  cargarSocios();
 }
 async function cargarPagos() {
   try { estado.pagos = await api("pagos"); } catch (e) { estado.pagos = { error: e.message, pagos: [] }; }
@@ -350,7 +372,7 @@ async function arrancar() {
   try { await cargar(); } catch (e) { toast(e.message); }
 }
 $("#btn-recargar").addEventListener("click", () => cargar().then(() => toast("Actualizado")).catch((e) => toast(e.message)));
-$("#ver-pruebas").addEventListener("change", (e) => { verPruebas = e.target.checked; pintarTodo(); });
+$("#ver-pruebas").addEventListener("change", (e) => { verPruebas = e.target.checked; pintarTodo(); cargarSocios(); });
 
 // ---------- Navegación ----------
 function irA(v) {
@@ -577,10 +599,115 @@ async function verChat(l, b) {
   } catch (e) { toast(e.message); b.disabled = false; }
 }
 
+// ---------- Socios (agente de seguimiento) ----------
+let socios = { socios: [], envios_activos: false, respuestas_activas: false, error: null };
+let filtroSocios = "todos";
+const TIPO = { bienvenida: "Primera clase", semanal: "Semanal", ausencia: "Ausencia" };
+const fFecha = (d) => d ? fmt(d.length === 10 ? d + "T12:00:00Z" : d, { day: "numeric", month: "short" }) : "—";
+async function cargarSocios() {
+  try { socios = { ...(await api("panel_datos", { ver_pruebas: verPruebas }, FUNCION_SOCIOS)), error: null }; }
+  catch (e) { socios = { socios: [], error: e.message }; }
+  pintarSocios();
+}
+function estadoSocio(s) {
+  if (s.javi_al_mando) return `<span class="chip aviso">Llevas tú la conversación</span>`;
+  if (s.motivo_excluido) return `<span class="chip ${/consentimiento/.test(s.motivo_excluido) ? "" : "mal"}">${esc(s.motivo_excluido)}</span>`;
+  return `<span class="chip ok">En seguimiento</span>`;
+}
+function pintarSocios() {
+  const el = $("#socios"); if (!el) return;
+  if (socios.error) { el.innerHTML = `<div class="vacio">No se ha podido cargar: ${esc(socios.error)}</div>`; return; }
+  const lista = socios.socios || [];
+  $("#socios-estado").innerHTML = `<div class="aviso">Envíos automáticos: <b>${socios.envios_activos ? "ACTIVADOS" : "desactivados"}</b> · Respuestas del asistente: <b>${socios.respuestas_activas ? "activadas" : "desactivadas"}</b>.
+    Cuenta como asistencia la reserva de una clase <b>cerrada</b> en la app (menos los no presentados) o el presente marcado.</div>`;
+  const en = lista.filter((s) => !s.motivo_excluido && !s.javi_al_mando).length;
+  const aus = lista.filter((s) => s.siete_dias).length;
+  const at = lista.filter((s) => s.requiere_atencion).length;
+  const sin = lista.filter((s) => !s.consentimiento).length;
+  $("#socios-kpis").innerHTML = [["En seguimiento", en, `de ${lista.length} socios`], ["7 días sin venir", aus, "según asistencia real"], ["Requieren tu atención", at, "dolor, quejas, hablar contigo"], ["Sin consentimiento", sin, "no reciben mensajes"]]
+    .map(([t, n, sub]) => `<div class="kpi"><span class="label">${t}</span><div class="n">${n}</div><div class="sub">${sub}</div></div>`).join("");
+  const q = ($("#buscar-socio").value || "").toLowerCase();
+  const vis = lista.filter((s) => (filtroSocios === "todos" || (filtroSocios === "atencion" && (s.requiere_atencion || s.javi_al_mando)) || (filtroSocios === "ausentes" && s.siete_dias) || (filtroSocios === "sin" && !s.consentimiento))
+    && (!q || (s.nombre || "").toLowerCase().includes(q)))
+    .sort((a, b) => (b.requiere_atencion - a.requiere_atencion) || (b.siete_dias - a.siete_dias) || (a.nombre || "").localeCompare(b.nombre || ""));
+  el.innerHTML = vis.length ? vis.map((s) => `<button class="tarjeta" data-socio="${esc(s.user_id)}">
+    <div class="linea1"><span class="nombre">${esc(s.nombre || "Sin nombre")}${s.requiere_atencion ? " ⚠️" : ""}${s.prueba ? " 🧪" : ""}</span>${estadoSocio(s)}</div>
+    ${s.requiere_atencion ? `<div class="linea2" style="color:#F2C230">Atención: ${esc(s.atencion_motivo || "revisar")} · ${esc(hace(s.atencion_en))}</div>` : ""}
+    <div class="fechas"><span>1ª asistencia<br><b>${esc(fFecha(s.primera_asistencia))}</b></span><span>Última<br><b>${esc(fFecha(s.ultima_asistencia))}${s.siete_dias ? " ⏳" : ""}</b></span>
+      <span>Último mensaje<br><b>${esc(s.ultimo_mensaje_en ? hace(s.ultimo_mensaje_en) : "—")}</b></span>
+      <span>Próximo<br><b>${s.proximo_seguimiento ? esc(`${TIPO[s.proximo_tipo] || ""} ${fFechaHora(s.proximo_seguimiento)}`) : "—"}</b></span>
+      <span>Respuestas<br><b>${s.respuestas || 0}</b></span></div>
+  </button>`).join("") : `<div class="vacio">${lista.length ? "Nadie con este filtro." : "Todavía no hay socios en el seguimiento."}</div>`;
+}
+$("#filtro-socios").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; filtroSocios = b.dataset.f; $$("#filtro-socios button").forEach((x) => x.classList.toggle("activa", x === b)); pintarSocios(); });
+$("#buscar-socio").addEventListener("input", pintarSocios);
+$("#socios").addEventListener("click", (e) => { const b = e.target.closest("[data-socio]"); if (b) abrirSocio(b.dataset.socio); });
+
+function abrirSocio(id) {
+  const s = (socios.socios || []).find((x) => x.user_id === id);
+  if (!s) return;
+  const wa = s.telefono && !s.telefono.startsWith("000") ? s.telefono : "";
+  $("#ficha").innerHTML = `
+    <div class="cab"><div><h3>${esc(s.nombre || "Sin nombre")}</h3><div style="margin-top:6px">${estadoSocio(s)}</div></div>
+      <button class="btn ghost small" id="cerrar">Cerrar</button></div>
+    <div class="botones">${wa ? `<a class="btn small" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ""}</div>
+    ${s.requiere_atencion ? `<div class="aviso" style="margin-top:12px">⚠️ Requiere tu atención: <b>${esc(s.atencion_motivo || "revisar")}</b> (${esc(hace(s.atencion_en))}).<div class="botones" style="margin-top:8px"><button class="btn small" id="s-resuelto">Marcar como atendido</button></div></div>` : ""}
+    <dl>
+      <dt>Móvil</dt><dd>${esc(s.telefono ? "+" + s.telefono : "—")}</dd>
+      <dt>1ª asistencia</dt><dd>${esc(fFechaHora(s.primera_asistencia))}${s.primera_clase ? " · " + esc(s.primera_clase) : ""}</dd>
+      <dt>Última</dt><dd>${esc(fFechaHora(s.ultima_asistencia))}${s.ultima_clase ? " · " + esc(s.ultima_clase) : ""}</dd>
+      <dt>Últimas 4 sem.</dt><dd>${s.primera_asistencia ? esc(s.asistencias_28d ?? 0) + " clases" : "Sin datos de asistencia"}</dd>
+      <dt>Nuevo</dt><dd>${s.es_nuevo === null || s.es_nuevo === undefined ? "—" : s.es_nuevo ? "Sí (recibe mensaje de primera clase)" : "No (ya entrenaba)"}</dd>
+      <dt>Último mensaje</dt><dd>${esc(s.ultimo_mensaje_en ? fFechaHora(s.ultimo_mensaje_en) : "—")}</dd>
+      <dt>Próximo</dt><dd>${s.proximo_seguimiento ? esc(`${TIPO[s.proximo_tipo] || ""} · ${fFechaHora(s.proximo_seguimiento)}`) : "—"}</dd>
+      <dt>Vuelta prevista</dt><dd>${esc(s.vuelta_prevista ? fFecha(s.vuelta_prevista) : "—")}</dd>
+      <dt>Consentimiento</dt><dd>${s.consentimiento ? `Sí · ${esc(fFechaHora(s.consentimiento_en))}${s.consentimiento_origen ? " · " + esc(s.consentimiento_origen) : ""}` : "No"}</dd>
+    </dl>
+    <div class="grupo"><span class="label">Consentimiento para WhatsApp</span>
+      <label class="check"><input type="checkbox" id="s-consent" ${s.consentimiento ? "checked" : ""}> Ha aceptado recibir el seguimiento por WhatsApp</label>
+      <input type="text" id="s-origen" placeholder="Cómo lo aceptó (p. ej. en el box, formulario de alta)" value="${esc(s.consentimiento_origen || "")}">
+      <label class="check"><input type="checkbox" id="s-baja" ${s.baja_mensajes ? "checked" : ""}> Ha pedido no recibir mensajes</label>
+    </div>
+    <div class="grupo"><span class="label">Pausar seguimiento hasta</span>
+      <input type="date" id="s-pausa" value="${esc(s.pausado_hasta || "")}">
+      <div class="muted" style="font-size:.8rem">Déjalo vacío para quitar la pausa.${s.pausa_motivo ? " Motivo: " + esc(s.pausa_motivo) : ""}</div>
+    </div>
+    <div class="grupo"><span class="label">Conversación</span>
+      <label class="check"><input type="checkbox" id="s-mando" ${s.javi_al_mando ? "checked" : ""}> La llevo yo: el asistente no contesta ni envía seguimientos</label>
+      <div class="botones"><button class="btn" id="s-guardar">Guardar cambios</button><button class="btn ghost small" id="s-chat">Ver historial</button></div>
+      <div id="s-historial" class="burbujas"></div>
+    </div>`;
+  document.body.classList.add("abierta");
+  $("#ficha").scrollTop = 0;
+  $("#cerrar").onclick = cerrarFicha;
+  const res = $("#s-resuelto"); if (res) res.onclick = () => guardarSocio(s, { requiere_atencion: false });
+  $("#s-guardar").onclick = () => {
+    const c = {};
+    const con = $("#s-consent").checked; if (con !== !!s.consentimiento) { c.consentimiento = con; c.consentimiento_origen = $("#s-origen").value.trim() || "Marcado por Javi en el panel"; }
+    const baja = $("#s-baja").checked; if (baja !== !!s.baja_mensajes) c.baja_mensajes = baja;
+    const pausa = $("#s-pausa").value; if (pausa !== (s.pausado_hasta || "")) c.pausado_hasta = pausa || null;
+    const mando = $("#s-mando").checked; if (mando !== !!s.javi_al_mando) c.javi_al_mando = mando;
+    if (!Object.keys(c).length) { toast("No hay cambios"); return; }
+    guardarSocio(s, c);
+  };
+  $("#s-chat").onclick = async () => {
+    try {
+      const m = await api("panel_chat", { user_id: s.user_id }, FUNCION_SOCIOS);
+      $("#s-historial").innerHTML = m.map((x) => `<div class="msg ${x.rol === "socio" ? "user" : x.rol === "sistema" ? "sistema" : "assistant"}">${esc(x.texto)}<small>${esc(fFechaHora(x.creado))}${x.plantilla ? " · plantilla " + esc(x.plantilla) : ""}${x.estado === "simulado" ? " · simulado (no enviado)" : x.estado === "fallido" ? " · no enviado" : ""}</small></div>`).join("") || `<div class="muted">Sin mensajes todavía.</div>`;
+    } catch (e) { toast(e.message); }
+  };
+}
+async function guardarSocio(s, cambios) {
+  try {
+    const n = await api("panel_actualizar", { user_id: s.user_id, ...cambios }, FUNCION_SOCIOS);
+    Object.assign(s, n); await cargarSocios(); abrirSocio(s.user_id); toast("Guardado");
+  } catch (e) { toast(e.message); }
+}
+
 // ---------- Arranque ----------
 try { sesion = JSON.parse(localStorage.getItem(CLAVE_SESION) || "null"); } catch { sesion = null; }
 const inicial = (location.hash || "").slice(1);
-if (["inicio", "crm", "agenda", "pagos", "chats"].includes(inicial)) irA(inicial);
+if (["inicio", "crm", "agenda", "pagos", "socios", "chats"].includes(inicial)) irA(inicial);
 if (sesion) arrancar(); else salir();
 setInterval(() => { if (sesion && document.visibilityState === "visible") cargar().catch(() => {}); }, 120000);
 })();
