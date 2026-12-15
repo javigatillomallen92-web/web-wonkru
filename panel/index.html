@@ -187,6 +187,7 @@ table.pagos td.n{text-align:right;font-variant-numeric:tabular-nums}
       <div class="filtros">
         <input type="search" id="buscar" placeholder="Buscar nombre, móvil, objetivo, notas…">
         <select id="filtro-estado"><option value="">Todos los estados</option></select>
+        <select id="filtro-linea"><option value="">Reto y Box</option><option value="Reto">Solo Reto</option><option value="Box">Solo Box</option><option value="-">Sin clasificar</option></select>
       </div>
       <div id="crm-cuerpo"></div>
     </section>
@@ -385,10 +386,12 @@ $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button
 
 // ---------- Pintar ----------
 function chipEstado(e) { return `<span class="chip dot" style="--c:${COLORES[e] || "#888"}">${esc(e || "Sin estado")}</span>`; }
+// Reto / Box / Reto y Box (lo marca el asistente de WhatsApp)
+function chipLinea(l) { return l.linea ? `<span class="chip">${esc(l.linea)}</span>` : ""; }
 function tarjeta(l, extra = "") {
   const sub = [l.objetivo, l.producto_interes].filter(Boolean).join(" · ") || l.notas || (l.mensajes ? `${l.mensajes} mensajes` : "Sin datos todavía");
   return `<button class="tarjeta" data-id="${esc(l.id)}">
-    <div class="linea1"><span class="nombre">${esc(l.nombre || "Sin nombre")}${l.derivado_a_javi ? " ⚠️" : ""}</span>${chipEstado(l.estado)}</div>
+    <div class="linea1"><span class="nombre">${esc(l.nombre || "Sin nombre")}${l.derivado_a_javi ? " ⚠️" : ""}</span><span style="display:flex;gap:4px">${chipLinea(l)}${chipEstado(l.estado)}</span></div>
     <div class="linea2">${extra || esc(sub)}</div>
     <div class="linea2" style="font-size:.75rem">${esc(hace(l.ultimo_mensaje || l.creado))}${l.cita ? " · 📅 " + esc(fFechaHora(l.cita)) : ""}</div>
   </button>`;
@@ -438,7 +441,9 @@ function pintarInicio() {
 function filtrados() {
   const q = $("#buscar").value.trim().toLowerCase();
   const f = $("#filtro-estado").value;
-  return visibles().filter((l) => (!f || l.estado === f) && (!q || [l.nombre, l.telefono, l.objetivo, l.obstaculo, l.notas, l.producto_interes, l.anuncio_origen, l.resumen].some((x) => (x || "").toLowerCase().includes(q))));
+  const fl = $("#filtro-linea").value;
+  const okLinea = (l) => !fl || (fl === "-" ? !l.linea : (l.linea || "").includes(fl));
+  return visibles().filter((l) => okLinea(l) && (!f || l.estado === f) && (!q || [l.nombre, l.telefono, l.objetivo, l.obstaculo, l.notas, l.producto_interes, l.anuncio_origen, l.resumen].some((x) => (x || "").toLowerCase().includes(q))));
 }
 function pintarCrm() {
   const ls = filtrados();
@@ -454,6 +459,7 @@ function pintarCrm() {
 $("#buscar").addEventListener("input", pintarCrm);
 $("#filtro-estado").innerHTML += ESTADOS.map((e) => `<option>${esc(e)}</option>`).join("");
 $("#filtro-estado").addEventListener("change", pintarCrm);
+$("#filtro-linea").addEventListener("change", pintarCrm);
 $("#toggle-crm").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; modoCrm = b.dataset.modo; $$("#toggle-crm button").forEach((x) => x.classList.toggle("activa", x === b)); pintarCrm(); });
 
 function eventos() {
@@ -523,7 +529,7 @@ function abrirFicha(id) {
   const saludo = encodeURIComponent(`Buenas${l.nombre ? " " + l.nombre.split(" ")[0] : ""}!! Soy Javi de Wonkru`);
   const pruebas = clasesPrueba(l);
   $("#ficha").innerHTML = `
-    <div class="cab"><div><h3>${esc(l.nombre || "Sin nombre")}</h3><div style="margin-top:6px">${chipEstado(l.estado)} ${l.derivado_a_javi ? '<span class="chip">⚠️ Te lo pasó el asistente</span>' : ""}</div></div>
+    <div class="cab"><div><h3>${esc(l.nombre || "Sin nombre")}</h3><div style="margin-top:6px">${chipLinea(l)} ${chipEstado(l.estado)} ${l.derivado_a_javi ? '<span class="chip">⚠️ Te lo pasó el asistente</span>' : ""}</div></div>
       <button class="btn ghost small" id="cerrar">Cerrar</button></div>
     <div class="botones">
       ${wa ? `<a class="btn small" href="https://wa.me/${wa}?text=${saludo}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
@@ -594,7 +600,7 @@ async function verChat(l, b) {
   b.disabled = true;
   try {
     const { mensajes } = await api("chat", { sesion: l.sesion });
-    $("#chat").innerHTML = mensajes.map((m) => `<div class="msg ${m.rol === "user" ? "user" : "assistant"}">${esc(m.texto)}<small>${esc(fFechaHora(m.creado))}</small></div>`).join("") || `<div class="muted">Sin mensajes.</div>`;
+    $("#chat").innerHTML = mensajes.map((m) => `<div class="msg ${m.rol === "user" ? "user" : "assistant"}">${esc(m.texto)}<small>${esc(fFechaHora(m.creado))}${m.rol !== "user" && m.agente ? " · " + esc({ reto: "Reto", box: "Box", enrutador: "Bienvenida" }[m.agente] || m.agente) : ""}</small></div>`).join("") || `<div class="muted">Sin mensajes.</div>`;
     b.style.display = "none";
   } catch (e) { toast(e.message); b.disabled = false; }
 }
