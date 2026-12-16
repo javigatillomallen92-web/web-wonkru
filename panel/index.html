@@ -722,6 +722,7 @@ function abrirFicha(id) {
       <dt>Último msj</dt><dd>${esc(l.ultimo_mensaje ? hace(l.ultimo_mensaje) : "—")}</dd>
     </dl>
 
+    <details class="grupo" id="ficha-inicio"><summary>Ficha privada de inicio</summary><div id="ficha-inicio-datos"></div></details>
     <div class="grupo"><span class="label">Estado</span>
       <select id="f-estado">${ESTADOS.map((e) => `<option ${e === l.estado ? "selected" : ""}>${esc(e)}</option>`).join("")}</select>
       <label class="check"><input type="checkbox" id="f-pagada" ${l.reserva_pagada ? "checked" : ""}> Reserva de 30 € pagada</label>
@@ -741,6 +742,29 @@ function abrirFicha(id) {
   $("#ficha").scrollTop = 0;
   $("#cerrar").onclick = cerrarFicha;
   $("#guardar").onclick = () => guardarFicha(l);
+  const privada = $("#ficha-inicio");
+  privada.addEventListener("toggle", async () => {
+    const destino = privada.querySelector("#ficha-inicio-datos");
+    destino.textContent = "";
+    if (!privada.open) return;
+    destino.textContent = "Cargando ficha…";
+    try {
+      const { ficha } = await api("ficha_inicio", { id: l.id });
+      if (!privada.open || !privada.isConnected) return;
+      if (!ficha) { destino.textContent = "Todavía no han completado la ficha."; return; }
+      const filas = [
+        ["Nombre", ficha.nombre], ["Objetivo", ficha.objetivo], ["Experiencia", ficha.experiencia],
+        ["Días preferidos", ficha.dias_preferidos?.join(", ")], ["Horario", ficha.franja],
+        ["Peso", ficha.peso_kg == null ? "" : ficha.peso_kg + " kg"],
+        ["Altura", ficha.altura_cm == null ? "" : ficha.altura_cm + " cm"],
+        ["Lesión o limitación", ficha.lesion == null ? "" : ficha.lesion ? "Sí. Coméntalo en privado con la persona." : "No indicada"],
+      ];
+      destino.innerHTML = "<dl>" + filas.filter(([, valor]) => valor).map(([nombre, valor]) =>
+        "<dt>" + esc(nombre) + "</dt><dd>" + esc(valor) + "</dd>").join("") + "</dl>";
+    } catch (e) {
+      if (privada.open && privada.isConnected) destino.textContent = e.message;
+    }
+  });
   const r = $("#resumir"); if (r) r.onclick = () => resumir(l, r);
   const v = $("#ver-chat"); if (v) v.onclick = () => verChat(l).catch((e) => toast(e.message));
 }
