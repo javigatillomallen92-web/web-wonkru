@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://breumhvhsutmfhtyroma.supabase.co; form-action 'none'; base-uri 'none'">
+<title>Ficha de inicio · Wonkru Training Box</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111310;color:#f6f1e7;font:17px/1.5 system-ui,sans-serif}
+main{width:min(100% - 2rem,37rem);margin:2rem auto 4rem}h1{line-height:1.15}p{margin:0 0 1rem}
+form{display:grid;gap:1.15rem}form[hidden]{display:none}label{display:block}input:not([type=checkbox]),textarea,select{display:block;width:100%;margin-top:.25rem;padding:.65rem;background:#20231c;color:inherit;border:1px solid #838c76;border-radius:.4rem;font:inherit}
+fieldset{border:1px solid #838c76;border-radius:.5rem}legend{padding:0 .4rem}.opciones{display:flex;flex-wrap:wrap;gap:.55rem .85rem}
+button{border:0;border-radius:.4rem;background:#cfddaa;color:#182014;font:inherit;font-weight:700;padding:.75rem;cursor:pointer}
+a{color:#cfddaa}
+</style>
+</head>
+<body>
+<main>
+<p>Wonkru Training Box · Utebo</p>
+<h1>Tu ficha de inicio</h1>
+<p>Completa la ficha para que el equipo pueda recomendarte una clase y preparar tu primera visita.</p>
+<form id="ficha">
+<label>Nombre<input name="nombre" autocomplete="given-name" required minlength="2" maxlength="80"></label>
+<label>¿Qué te gustaría conseguir?<textarea name="objetivo" required minlength="2" maxlength="300" rows="3" placeholder="Por ejemplo, ganar fuerza o preparar una carrera. Evita incluir datos de salud."></textarea></label>
+<label>Experiencia en clases dirigidas<select name="experiencia" required>
+<option value="">Elige una opción</option><option value="ninguna">Estoy empezando</option><option value="algo">He probado alguna vez</option><option value="mucha">Entreno habitualmente</option>
+</select></label>
+<fieldset><legend>Días que te vienen bien</legend><div class="opciones"><label><input name="dia" value="Lunes" type="checkbox"> Lunes</label><label><input name="dia" value="Martes" type="checkbox"> Martes</label><label><input name="dia" value="Miércoles" type="checkbox"> Miércoles</label><label><input name="dia" value="Jueves" type="checkbox"> Jueves</label><label><input name="dia" value="Viernes" type="checkbox"> Viernes</label><label><input name="dia" value="Sábado" type="checkbox"> Sábado</label></div></fieldset>
+<label>Horario preferido<select name="franja" required>
+<option value="indiferente">Me da igual</option><option value="mañana">Mañana</option><option value="tarde">Tarde</option>
+</select></label>
+<fieldset><legend>Peso y altura (opcional)</legend>
+<label>Peso (kg)<input name="peso" type="number" step="0.1" min="25" max="400" inputmode="decimal"></label>
+<label>Altura (cm)<input name="altura" type="number" min="100" max="250" inputmode="numeric"></label>
+<label><input name="consiento_medidas" type="checkbox"> Acepto expresamente que Wonkru use estas medidas para preparar mi incorporación al entrenamiento. Puedo retirar este consentimiento contactando con Wonkru.</label>
+</fieldset>
+<fieldset><legend>Lesiones (opcional)</legend>
+<label>¿Hay alguna lesión o limitación que quieras comentar con el coach?<select name="lesion">
+<option value="">Prefiero hablarlo con el coach</option><option value="si">Sí</option><option value="no">No</option>
+</select></label>
+<label><input name="consiento_lesion" type="checkbox"> Acepto expresamente que Wonkru guarde esta respuesta para preparar mi primera clase. Puedo retirar este consentimiento contactando con Wonkru.</label>
+</fieldset>
+<p>Usamos tu ficha para organizar tu primera visita. Los datos sobre lesiones y medidas quedan en la ficha privada. Consulta la <a href="https://wonkrutrainingbox.es/privacidad.html" rel="noreferrer">política de privacidad</a>.</p>
+<button type="submit">Guardar ficha</button></form>
+<p id="resultado" role="status" tabindex="-1"></p>
+<script>
+(() => {
+  const formulario = document.getElementById("ficha");
+  const resultado = document.getElementById("resultado");
+  const boton = formulario.querySelector("button");
+  if (new URLSearchParams(location.search).get("volver") === "1") {
+    formulario.hidden = true;
+    document.querySelector("h1").textContent = "Vuelve a WhatsApp";
+    resultado.textContent = "El asistente de Wonkru puede comprobar el estado de tu pago y ayudarte a elegir clase.";
+    return;
+  }
+  const token = new URLSearchParams(location.hash.slice(1)).get("ficha");
+  if (!token || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(token)) {
+    formulario.hidden = true;
+    resultado.textContent = "Pide al asistente de WhatsApp un enlace a tu ficha.";
+    return;
+  }
+  formulario.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (boton.disabled) return;
+    boton.disabled = true;
+    resultado.textContent = "Guardando ficha…";
+    try {
+      const datos = new URLSearchParams(new FormData(formulario));
+      datos.set("ficha", token);
+      const r = await fetch("https://breumhvhsutmfhtyroma.supabase.co/functions/v1/formulario-valoracion", {
+        method: "POST",
+        body: datos,
+      });
+      const respuesta = await r.json();
+      if (!r.ok || respuesta.ok !== true) throw new Error(respuesta.mensaje || "No se pudo guardar la ficha.");
+      formulario.reset();
+      formulario.hidden = true;
+      history.replaceState(null, "", location.pathname);
+      resultado.textContent = respuesta.mensaje;
+    } catch (error) {
+      resultado.textContent = error.message || "No se pudo guardar la ficha. Prueba de nuevo.";
+    } finally {
+      boton.disabled = false;
+      resultado.focus();
+    }
+  });
+})();
+</script>
+</main>
+</body>
+</html>
