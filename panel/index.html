@@ -199,7 +199,7 @@ table.pagos td.n{text-align:right;font-variant-numeric:tabular-nums}
     <div class="zona">
       <h1 id="titulo-zona">Clientes potenciales</h1>
       <label id="selector-linea">Línea
-        <select id="filtro-linea"><option value="">Todos</option><option value="Reto">Reto</option><option value="Box">Tarifas</option></select>
+        <select id="filtro-linea"><option value="">Todos</option><option value="Reto">Pack En Forma</option><option value="Box">Tarifas</option></select>
       </label>
     </div>
     <nav class="subtabs" id="tabs-clientes" aria-label="Clientes potenciales">
@@ -523,7 +523,7 @@ for (const nav of $$(".subtabs")) nav.addEventListener("click", (e) => {
 // ---------- Pintar ----------
 function chipEstado(e) { return `<span class="chip dot" style="--c:${COLORES[e] || "#888"}">${esc(e || "Sin estado")}</span>`; }
 // Reto / Box / Reto y Box (lo marca el asistente de WhatsApp)
-const nombreLinea = (linea) => ({ Box: "Tarifas", "Reto y Box": "Reto y Tarifas" }[linea] || linea);
+const nombreLinea = (linea) => ({ Reto: "Pack En Forma", Box: "Tarifas", "Reto y Box": "Pack y Tarifas" }[linea] || linea);
 function chipLinea(l) { return l.linea ? `<span class="chip">${esc(nombreLinea(l.linea))}</span>` : ""; }
 function tarjeta(l, extra = "", nuevo = false) {
   const sub = [l.objetivo, nombreLinea(l.producto_interes)].filter(Boolean).join(" · ") || l.notas || (l.mensajes ? `${l.mensajes} mensajes` : "Sin datos todavía");
