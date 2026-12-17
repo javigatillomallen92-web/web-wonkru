@@ -229,6 +229,7 @@ table.pagos td.n{text-align:right;font-variant-numeric:tabular-nums}
       </form>
       <div class="filtros">
         <input type="search" aria-label="Buscar clientes" id="buscar" placeholder="Buscar nombre, móvil, objetivo, notas…">
+        <select aria-label="Seguimiento" id="filtro-wa"><option value="">Todos los seguimientos</option><option value="activo">En seguimiento</option><option value="aviso">Requieren atención</option></select>
         <select aria-label="Estado del cliente" id="filtro-estado"><option value="">Todos los estados</option></select>
       </div>
       <div id="crm-cuerpo"></div>
@@ -566,6 +567,7 @@ function pintarInicio() {
   const at = ls.filter(abiertos).map((l) => {
     const motivos = [];
     if (l.derivado_a_javi) motivos.push("Te lo ha pasado el asistente");
+    if (l.aviso_wa) motivos.push(l.aviso_wa);
     if (l.estado === "Cita propuesta" && !l.reserva_pagada) motivos.push("Cita propuesta sin pagar");
     if (l.proximo_seguimiento && +new Date(l.proximo_seguimiento) <= ahora) motivos.push("Seguimiento pendiente");
     const pr = clasesPrueba(l).filter((c) => +new Date(c.fecha) > ahora);
@@ -585,7 +587,8 @@ function pintarInicio() {
 function filtrados() {
   const q = $("#buscar").value.trim().toLowerCase();
   const f = $("#filtro-estado").value;
-  return visibles().filter((l) => (!f || l.estado === f) && (!q || [l.nombre, l.telefono, l.objetivo, l.obstaculo, l.notas, l.producto_interes, l.anuncio_origen, l.resumen].some((x) => (x || "").toLowerCase().includes(q))));
+  const w = $("#filtro-wa").value;
+  return visibles().filter((l) => (!w || (w === "activo" ? l.seguimiento_wa : l.aviso_wa || l.derivado_a_javi)) && (!f || l.estado === f) && (!q || [l.nombre, l.telefono, l.objetivo, l.obstaculo, l.notas, l.producto_interes, l.anuncio_origen, l.resumen].some((x) => (x || "").toLowerCase().includes(q))));
 }
 function pintarCrm() {
   const ls = filtrados();
@@ -601,6 +604,7 @@ function pintarCrm() {
 $("#buscar").addEventListener("input", pintarCrm);
 $("#filtro-estado").innerHTML += ESTADOS.map((e) => `<option>${esc(e)}</option>`).join("");
 $("#filtro-estado").addEventListener("change", pintarCrm);
+$("#filtro-wa").addEventListener("change", pintarCrm);
 $("#toggle-crm").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; modoCrm = b.dataset.modo; $$("#toggle-crm button").forEach((x) => x.classList.toggle("activa", x === b)); pintarCrm(); });
 
 function eventos() {
