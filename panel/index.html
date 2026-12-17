@@ -217,9 +217,16 @@ table.pagos td.n{text-align:right;font-variant-numeric:tabular-nums}
     </section>
 
     <section class="vista" id="v-crm">
-      <div class="titulo"><h2>CRM</h2>
+      <div class="titulo"><h2>CRM</h2><button class="btn small" id="nuevo-cliente">Añadir cliente</button>
         <div class="toggle" id="toggle-crm"><button data-modo="lista" class="activa">Lista</button><button data-modo="tablero">Tablero</button></div>
       </div>
+      <form id="form-nuevo" hidden class="grupo">
+        <label>Nombre <input id="nuevo-nombre" required maxlength="60"></label>
+        <label>Móvil con prefijo <input id="nuevo-telefono" type="tel" required placeholder="+34…"></label>
+        <label>Notas <input id="nuevo-notas" maxlength="2000"></label>
+        <button class="btn" type="submit">Guardar cliente</button>
+        <button class="btn ghost" type="button" id="cancelar-nuevo">Cancelar</button>
+      </form>
       <div class="filtros">
         <input type="search" aria-label="Buscar clientes" id="buscar" placeholder="Buscar nombre, móvil, objetivo, notas…">
         <select aria-label="Estado del cliente" id="filtro-estado"><option value="">Todos los estados</option></select>
@@ -695,6 +702,17 @@ function refrescarFicha(abrir, id, selectorHistorial, conservarCambios = true) {
 }
 function telWa(t) { let d = (t || "").replace(/\D/g, ""); if (d.length === 9) d = "34" + d; return d.length >= 11 ? d : ""; }
 
+$("#nuevo-cliente").onclick = () => { $("#form-nuevo").hidden = false; $("#nuevo-nombre").focus(); };
+$("#cancelar-nuevo").onclick = () => { $("#form-nuevo").hidden = true; };
+$("#form-nuevo").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const r = await api("crear_cliente", { nombre: $("#nuevo-nombre").value, telefono: $("#nuevo-telefono").value, notas: $("#nuevo-notas").value });
+    $("#form-nuevo").reset(); $("#form-nuevo").hidden = true;
+    pedirActualizacion(true); toast(r.existente ? "El cliente ya existe" : "Cliente guardado");
+  } catch (e) { toast(e.message); }
+};
+
 function abrirFicha(id) {
   const l = estado.leads.find((x) => String(x.id) === String(id));
   if (!l) return;
@@ -727,6 +745,13 @@ function abrirFicha(id) {
       <label class="check"><input type="checkbox" id="f-pagada" ${l.reserva_pagada ? "checked" : ""}> Reserva de 30 € pagada</label>
       <label class="check"><input type="checkbox" id="f-derivado" ${l.derivado_a_javi ? "checked" : ""}> Pendiente de que le escriba yo</label>
     </div>
+    <div class="grupo"><span class="label">Seguimiento WhatsApp</span>
+      ${l.aviso_wa ? `<p class="chip">⚠️ ${esc(l.aviso_wa)}</p>` : ""}
+      <label class="check"><input type="checkbox" id="f-wa" ${l.seguimiento_wa ? "checked" : ""}> Activar seguimiento automático</label>
+      <label class="check"><input type="checkbox" id="f-consent" ${l.consentimiento_wa ? "checked" : ""}> Ha aceptado recibir seguimiento por WhatsApp</label>
+      <label class="check"><input type="checkbox" id="f-memoria" ${l.memoria_wa !== false ? "checked" : ""}> Mantener memoria del chat</label>
+      ${l.aviso_wa ? '<label class="check"><input type="checkbox" id="f-resuelto"> Aviso revisado</label>' : ""}
+    </div>
     <div class="grupo"><span class="label">Cita de valoración</span><input type="datetime-local" id="f-cita" value="${esc(aLocalMadrid(l.cita))}"></div>
     <div class="grupo"><span class="label">Próximo seguimiento</span><input type="datetime-local" id="f-seguimiento" value="${esc(aLocalMadrid(l.proximo_seguimiento))}"></div>
     <div class="grupo"><span class="label">Notas</span><textarea id="f-notas" placeholder="Sin datos de salud">${esc(l.notas || "")}</textarea>
@@ -747,6 +772,13 @@ function abrirFicha(id) {
 async function guardarFicha(l) {
   const b = $("#guardar"); b.disabled = true;
   const cambios = {};
+  const seguimiento = $("#f-wa").checked, consentimiento = $("#f-consent").checked;
+  if (seguimiento && !consentimiento) { toast("Necesita consentimiento para seguimiento"); b.disabled = false; return; }
+  if (seguimiento !== !!l.seguimiento_wa) cambios.seguimiento_wa = seguimiento;
+  if (consentimiento !== !!l.consentimiento_wa) cambios.consentimiento_wa = consentimiento;
+  if ($("#f-memoria").checked !== !!l.memoria_wa) cambios.memoria_wa = $("#f-memoria").checked;
+  if (seguimiento && consentimiento && !l.seguimiento_wa) cambios.derivado_a_javi = false;
+  if ($("#f-resuelto")?.checked) cambios.aviso_wa = null;
   const est = $("#f-estado").value; if (est !== l.estado) cambios.estado = est;
   const pag = $("#f-pagada").checked; if (pag !== !!l.reserva_pagada) cambios.reserva_pagada = pag;
   const der = $("#f-derivado").checked; if (der !== !!l.derivado_a_javi) cambios.derivado_a_javi = der;
