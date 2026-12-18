@@ -199,7 +199,7 @@ table.pagos td.n{text-align:right;font-variant-numeric:tabular-nums}
     <div class="zona">
       <h1 id="titulo-zona">Clientes potenciales</h1>
       <label id="selector-linea">Línea
-        <select id="filtro-linea"><option value="">Todos</option><option value="Reto">Reto</option><option value="Box">Tarifas</option></select>
+        <select id="filtro-linea"><option value="">Todos</option><option value="Reto">Pack En Forma</option><option value="Box">Tarifas</option></select>
       </label>
     </div>
     <nav class="subtabs" id="tabs-clientes" aria-label="Clientes potenciales">
@@ -239,12 +239,12 @@ table.pagos td.n{text-align:right;font-variant-numeric:tabular-nums}
       <div class="titulo"><h2>Agenda</h2>
         <div class="toggle" id="toggle-agenda"><button data-modo="proximas" class="activa">Próximas</button><button data-modo="pasadas">Pasadas</button></div>
       </div>
-      <p class="muted" style="margin:-6px 0 14px;font-size:.85rem">Valoraciones (L-V 11:30 · M-X-J 20:30 · V 18:15) y clases de prueba que ha apuntado el asistente.</p>
+      <p class="muted" style="margin:-6px 0 14px;font-size:.85rem">Clases de prueba y citas registradas en el CRM.</p>
       <div id="agenda"></div>
     </section>
 
     <section class="vista" id="v-pagos">
-      <div class="titulo"><h2>Pagos</h2><span class="label">Reservas de 30 €</span></div>
+      <div class="titulo"><h2>Pagos</h2><span class="label">Stripe y altas del pack</span></div>
       <div id="pagos"></div>
     </section>
 
@@ -531,7 +531,7 @@ for (const nav of $$(".subtabs")) nav.addEventListener("click", (e) => {
 // ---------- Pintar ----------
 function chipEstado(e) { return `<span class="chip dot" style="--c:${COLORES[e] || "#888"}">${esc(e || "Sin estado")}</span>`; }
 // Reto / Box / Reto y Box (lo marca el asistente de WhatsApp)
-const nombreLinea = (linea) => ({ Box: "Tarifas", "Reto y Box": "Reto y Tarifas" }[linea] || linea);
+const nombreLinea = (linea) => ({ Reto: "Pack En Forma", Box: "Tarifas", "Reto y Box": "Pack En Forma y Tarifas" }[linea] || linea);
 function chipLinea(l) { return l.linea ? `<span class="chip">${esc(nombreLinea(l.linea))}</span>` : ""; }
 function tarjeta(l, extra = "", nuevo = false) {
   const sub = [l.objetivo, nombreLinea(l.producto_interes)].filter(Boolean).join(" · ") || l.notas || (l.mensajes ? `${l.mensajes} mensajes` : "Sin datos todavía");
@@ -551,14 +551,14 @@ function pintarInicio() {
   const citasSemana = ls.filter((l) => l.cita && +new Date(l.cita) >= ahora - 36e5 && +new Date(l.cita) < finSemana && !["Perdido", "Frío"].includes(l.estado)).length;
   const pagadasCrm = ls.filter((l) => l.reserva_pagada || ["Reserva pagada", "Asistió", "Cliente"].includes(l.estado)).length;
   const pagosStripe = estado.pagos?.conectado && !estado.pagos.error ? pagosVisibles() : null;
-  const ingresos = pagosStripe ? pagosStripe.reduce((s, p) => s + Number(p.importe), 0) : pagadasCrm * 30;
+  const ingresos = pagosStripe ? pagosStripe.reduce((s, p) => s + Number(p.importe), 0) : null;
   const clientes = ls.filter((l) => l.estado === "Cliente").length;
   const conCita = ls.filter((l) => ["Cita propuesta", "Reserva pagada", "Asistió", "Cliente"].includes(l.estado)).length;
   const conv = ls.length ? Math.round((pagadasCrm / ls.length) * 100) : 0;
   $("#kpis").innerHTML = [
     ["Nuevos contactos", nuevos7, "últimos 7 días"],
     ["Citas", citasSemana, "próximos 7 días"],
-    ["Reservas pagadas", pagosStripe ? pagosStripe.length : pagadasCrm, `${ingresos.toLocaleString("es-ES")} € ${pagosStripe ? "en Stripe" : "(según CRM)"}`],
+    ["Pagos confirmados", pagosStripe ? pagosStripe.length : "—", ingresos === null ? "Stripe sin verificar" : `${ingresos.toLocaleString("es-ES")} € en Stripe`],
     ["Conversión", conv + "%", `${pagadasCrm} pagan de ${ls.length} · ${clientes} clientes`],
   ].map(([t, n, s]) => `<div class="kpi"><div class="label">${t}</div><div class="n">${n}</div><div class="sub">${esc(s)}</div></div>`).join("");
 
@@ -632,7 +632,7 @@ $("#toggle-agenda").addEventListener("click", (e) => { const b = e.target.closes
 
 function pintarPagos() {
   const p = estado.pagos;
-  const pagadasCrm = visibles().filter((l) => l.reserva_pagada || ["Reserva pagada", "Asistió", "Cliente"].includes(l.estado));
+  const pagadasCrm = visibles().filter((l) => l.reserva_pagada);
   let html = "";
   if (!p) html = `<div class="vacio">Cargando pagos…</div>`;
   else if (!p.conectado && !p.error) {
@@ -643,11 +643,26 @@ function pintarPagos() {
     const pagos = pagosVisibles();
     const total = pagos.reduce((s, x) => s + Number(x.importe), 0);
     html = `<div class="kpis" style="margin-bottom:14px"><div class="kpi"><div class="label">Pagos</div><div class="n">${pagos.length}</div></div><div class="kpi"><div class="label">Total</div><div class="n">${total.toLocaleString("es-ES")} €</div></div></div>`;
-    html += pagos.length ? `<table class="pagos"><thead><tr><th>Fecha</th><th>Cliente</th><th class="n">Importe</th></tr></thead><tbody>${pagos.map((x) => `<tr ${x.lead_id ? `data-id="${esc(x.lead_id)}" style="cursor:pointer"` : ""}><td>${esc(fFechaHora(x.fecha))}</td><td>${esc(x.lead_nombre || x.nombre || x.email || "—")}${x.lead_id ? "" : ` <span class="chip" title="No se ha encontrado su ficha">sin ficha</span>`}${x.telefono ? `<br><span class="muted" style="font-size:.8rem">${esc(x.telefono)}</span>` : ""}${x.cita_pagada ? `<br><span class="muted" style="font-size:.8rem">Hueco pagado: ${esc(x.cita_pagada.slice(6,8) + "/" + x.cita_pagada.slice(4,6) + " a las " + x.cita_pagada.slice(9,11) + ":" + x.cita_pagada.slice(11,13))}</span>` : ""}</td><td class="n">${esc(x.importe.toLocaleString("es-ES"))} €</td></tr>`).join("")}</tbody></table>` : `<div class="vacio">${filtroLinea ? "No hay pagos para esta línea." : "Todavía no hay pagos en Stripe."}</div>`;
+    html += pagos.length ? `<table class="pagos"><thead><tr><th>Fecha</th><th>Cliente</th><th class="n">Importe</th></tr></thead><tbody>${pagos.map((x) => `<tr ${x.lead_id ? `data-id="${esc(x.lead_id)}" style="cursor:pointer"` : ""}><td>${esc(fFechaHora(x.fecha))}</td><td>${esc(x.lead_nombre || x.nombre || x.email || "—")}${x.lead_id ? "" : ` <span class="chip" title="No se ha encontrado su ficha">sin ficha</span>`}${x.telefono ? `<br><span class="muted" style="font-size:.8rem">${esc(x.telefono)}</span>` : ""}${x.cita_pagada ? `<br><span class="muted" style="font-size:.8rem">Hueco pagado: ${esc(x.cita_pagada.slice(6,8) + "/" + x.cita_pagada.slice(4,6) + " a las " + x.cita_pagada.slice(9,11) + ":" + x.cita_pagada.slice(11,13))}</span>` : "" }${x.pedido_id && x.oferta?.startsWith("reto_") ? `<br><span class="chip">${x.cancelado_en ? "Pack cancelado" : x.alta_app_en ? "Alta completada" : "Alta pendiente"}</span>${x.aviso_alta_estado ? `<br><small>Invitación: ${esc(x.aviso_alta_estado)}</small>` : ""}${!x.cancelado_en && !x.alta_app_en ? `<br><button class="btn ghost small" data-pack-invitar="${esc(x.pedido_id)}">Copiar invitación</button>` : ""}${!x.cancelado_en ? ` <button class="btn ghost small" data-pack-cancelar="${esc(x.pedido_id)}">Cancelar plazas</button>` : ""}` : ""}</td><td class="n">${esc(x.importe.toLocaleString("es-ES"))} €</td></tr>`).join("")}</tbody></table>` : `<div class="vacio">${filtroLinea ? "No hay pagos para esta línea." : "Todavía no hay pagos en Stripe."}</div>`;
   }
-  html += `<div class="bloque"><h3>Reservas pagadas según el CRM</h3>${pagadasCrm.length ? `<div class="lista">${pagadasCrm.map((l) => tarjeta(l)).join("")}</div>` : `<div class="vacio">Ninguna todavía.</div>`}</div>`;
+  html += `<div class="bloque"><h3>Reservas históricas marcadas en el CRM</h3>${pagadasCrm.length ? `<div class="lista">${pagadasCrm.map((l) => tarjeta(l)).join("")}</div>` : `<div class="vacio">Ninguna todavía.</div>`}</div>`;
   $("#pagos").innerHTML = html;
 }
+
+$("#pagos").addEventListener("click",async(e)=>{
+  const boton=e.target.closest("[data-pack-invitar], [data-pack-cancelar]");
+  if(!boton) return;
+  e.preventDefault();e.stopPropagation();boton.disabled=true;
+  try {
+    if(boton.dataset.packInvitar){
+      const {enlace}=await api("pack_invitar",{pedido_id:boton.dataset.packInvitar});
+      await navigator.clipboard.writeText(enlace);alert("Invitación copiada. Envíala al cliente.");
+    }else if(confirm("¿Cancelar las plazas futuras y la tarifa del pack en la app? Tendrás que revisar por separado las cuotas y devoluciones en Stripe.")){
+      await api("pack_cancelar",{pedido_id:boton.dataset.packCancelar});
+      estado.pagos=await api("pagos");pintarPagos();
+    }
+  }catch(error){alert(error.message||"No se pudo completar la operación.");}finally{boton.disabled=false;}
+});
 
 function pintarChats() {
   const q = $("#buscar-chat").value.trim().toLowerCase();
@@ -746,7 +761,7 @@ function abrirFicha(id) {
 
     <div class="grupo"><span class="label">Estado</span>
       <select id="f-estado">${ESTADOS.map((e) => `<option ${e === l.estado ? "selected" : ""}>${esc(e)}</option>`).join("")}</select>
-      <label class="check"><input type="checkbox" id="f-pagada" ${l.reserva_pagada ? "checked" : ""}> Reserva de 30 € pagada</label>
+      <label class="check"><input type="checkbox" id="f-pagada" ${l.reserva_pagada ? "checked" : ""}> Reserva histórica marcada como pagada</label>
       <label class="check"><input type="checkbox" id="f-derivado" ${l.derivado_a_javi ? "checked" : ""}> Pendiente de que le escriba yo</label>
     </div>
     <div class="grupo"><span class="label">Seguimiento WhatsApp</span>
@@ -827,7 +842,7 @@ async function verChat(l, peticion) {
     const ficha = $("#ficha");
     const seguirFinal = alFinal(ficha);
     chat.dataset.cargado = "true";
-    chat.innerHTML = mensajes.map((m) => `<div class="msg ${m.rol === "user" ? "user" : "assistant"}">${esc(m.texto)}<small>${esc(fFechaHora(m.creado))}${m.rol !== "user" && m.agente ? " · " + esc({ reto: "Reto", box: "Tarifas", enrutador: "Bienvenida" }[m.agente] || m.agente) : ""}</small></div>`).join("") || `<div class="muted">Sin mensajes.</div>`;
+    chat.innerHTML = mensajes.map((m) => `<div class="msg ${m.rol === "user" ? "user" : "assistant"}">${esc(m.texto)}<small>${esc(fFechaHora(m.creado))}${m.rol !== "user" && m.agente ? " · " + esc({ reto: "Pack En Forma", box: "Tarifas", enrutador: "Bienvenida" }[m.agente] || m.agente) : ""}</small></div>`).join("") || `<div class="muted">Sin mensajes.</div>`;
     if ($("#ver-chat")) $("#ver-chat").hidden = true;
     if (seguirFinal) ficha.scrollTop = ficha.scrollHeight;
     if (chatsNuevos.delete(l.sesion)) pintarSinMover(pintarChats);
