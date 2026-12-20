@@ -550,8 +550,9 @@ function pintarInicio() {
   const nuevos7 = ls.filter((l) => ahora - new Date(l.creado) < semana).length;
   const finSemana = ahora + semana;
   const citasSemana = eventos().filter((e) => +new Date(e.fecha) >= ahora - 36e5 && +new Date(e.fecha) < finSemana).length;
-  const pagadasCrm = ls.filter((l) => l.estado === "Cliente").length;
   const pagosStripe = estado.pagos?.conectado && !estado.pagos.error ? pagosVisibles() : null;
+  // Conversión: solo cuentan los pagos que ha visto Stripe (marcar «Cliente» a mano no es un pago).
+  const pagadasCrm = pagosStripe ? new Set(pagosStripe.filter((p) => p.lead_id).map((p) => p.lead_id)).size : 0;
   const ingresos = pagosStripe ? pagosStripe.reduce((s, p) => s + Number(p.importe), 0) : null;
   const clientes = ls.filter((l) => l.estado === "Cliente").length;
   const conv = ls.length ? Math.round((pagadasCrm / ls.length) * 100) : 0;
