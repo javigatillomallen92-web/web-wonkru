@@ -743,6 +743,15 @@ function abrirFicha(id) {
     <div class="botones">
       ${wa ? `<a class="btn small" href="https://wa.me/${wa}?text=${saludo}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
       ${l.telefono ? `<a class="btn ghost small" href="tel:${esc(l.telefono.replace(/[^\d+]/g, ""))}">Llamar</a>` : ""}
+      ${wa ? `<button class="btn ghost small" id="abrir-pago">Enlace de pago</button>` : ""}
+    </div>
+    <div class="grupo" id="g-pago" hidden><span class="label">Enviar enlace de pago</span>
+      <p class="muted" style="font-size:.85rem;margin:0 0 8px">Se crea igual que el del asistente: al pagar, se registra solo y le llega la invitación a la app.</p>
+      <select id="p-oferta"><option value="">Cargando opciones…</option></select>
+      <div id="p-horarios" hidden style="margin-top:8px"><span class="muted" style="font-size:.85rem">Sus tres horarios fijos de cada semana:</span>
+        ${[1, 2, 3].map((n) => `<select class="p-franja" style="margin-top:6px"><option value="">Horario ${n}</option></select>`).join("")}</div>
+      <div class="botones"><button class="btn" id="p-crear">Crear enlace</button></div>
+      <div id="p-res"></div>
     </div>
     <dl>
       <dt>Móvil</dt><dd>${esc(l.telefono || "—")}</dd>
@@ -782,6 +791,37 @@ function abrirFicha(id) {
   $("#guardar").onclick = () => guardarFicha(l);
   const r = $("#resumir"); if (r) r.onclick = () => resumir(l, r);
   const v = $("#ver-chat"); if (v) v.onclick = () => verChat(l).catch((e) => toast(e.message));
+  const ap = $("#abrir-pago"); if (ap) ap.onclick = () => abrirPago(l, wa);
+}
+// ---------- Enlace de pago creado por Javi (queda registrado igual que el del asistente) ----------
+let opcionesPago = null;
+async function abrirPago(l, wa) {
+  const g = $("#g-pago"); g.hidden = !g.hidden; if (g.hidden) return;
+  const franjasSel = () => [...document.querySelectorAll(".p-franja")];
+  try {
+    opcionesPago ||= await api("pago_opciones");
+    if (!g.isConnected) return;
+    $("#p-oferta").innerHTML = `<option value="">Elige la opción…</option>` + opcionesPago.ofertas.map((o) => `<option value="${esc(o.id)}">${esc(o.nombre)}</option>`).join("");
+    franjasSel().forEach((sel, i) => sel.innerHTML = `<option value="">Horario ${i + 1}</option>` + opcionesPago.horarios.map((h) => `<option value="${esc(h.id)}">${esc(h.texto)}</option>`).join(""));
+  } catch (e) { toast(e.message); }
+  $("#p-oferta").onchange = () => { $("#p-horarios").hidden = !$("#p-oferta").value.startsWith("reto_"); $("#p-res").innerHTML = ""; };
+  $("#p-crear").onclick = async () => {
+    const oferta = $("#p-oferta").value, franjas = franjasSel().map((x) => x.value);
+    if (!oferta) { toast("Elige la opción de pago"); return; }
+    if (oferta.startsWith("reto_") && (franjas.some((f) => !f) || new Set(franjas).size !== 3)) { toast("Elige tres horarios distintos"); return; }
+    const b = $("#p-crear"); b.disabled = true; b.textContent = "Creando…";
+    try {
+      const r = await api("pago_enlace", { sesion: l.sesion, oferta, franjas: oferta.startsWith("reto_") ? franjas : undefined });
+      const nombre = l.nombre ? " " + l.nombre.split(" ")[0] : "";
+      const texto = `Hola${nombre}! Aquí tienes el enlace para completar el pago de ${r.oferta}:\n${r.enlace}`;
+      $("#p-res").innerHTML = `<div class="resumen" style="margin-top:8px;word-break:break-all">${esc(r.enlace)}</div>
+        <div class="botones"><a class="btn small" href="https://wa.me/${wa}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+        <button class="btn ghost small" id="p-copiar">Copiar enlace</button></div>
+        <p class="muted" style="font-size:.8rem">El enlace caduca en unas horas${oferta.startsWith("reto_") ? " y las plazas quedan apartadas mientras tanto" : ""}.</p>`;
+      $("#p-copiar").onclick = async () => { await navigator.clipboard.writeText(r.enlace); toast("Enlace copiado"); };
+    } catch (e) { toast(e.message); }
+    b.disabled = false; b.textContent = "Crear enlace";
+  };
 }
 async function guardarFicha(l) {
   const b = $("#guardar"); b.disabled = true;
