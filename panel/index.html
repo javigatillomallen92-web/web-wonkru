@@ -298,7 +298,8 @@ const ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 const FUNCION = SUPABASE + "/functions/v1/panel-crm";
 const FUNCION_SOCIOS = SUPABASE + "/functions/v1/agente-socios";
 const CLAVE_SESION = "wonkru-panel-sesion";
-const ESTADOS = ["Nuevo", "Cualificado", "Cita propuesta", "Reserva pagada", "Asistió", "Cliente", "Perdido", "Frío"];
+// Sin valoración ni reserva de 30 €: ya no existen los estados «Cita propuesta» ni «Reserva pagada».
+const ESTADOS = ["Nuevo", "Cualificado", "Asistió", "Cliente", "Perdido", "Frío"];
 const COLORES = { "Nuevo": "#A6A39B", "Cualificado": "#17B2A2", "Cita propuesta": "#F2C230", "Reserva pagada": "#BFCD96", "Asistió": "#7FB3F5", "Cliente": "#5BD08A", "Perdido": "#E5534B", "Frío": "#6C7A89" };
 const TZ = "Europe/Madrid";
 
@@ -538,7 +539,7 @@ function tarjeta(l, extra = "", nuevo = false) {
   return `<button class="tarjeta" data-id="${esc(l.id)}">
     <div class="linea1"><span class="nombre">${esc(l.nombre || "Sin nombre")}${l.derivado_a_javi ? " ⚠️" : ""}</span><span style="display:flex;gap:4px">${nuevo ? '<span class="chip ok">Nuevo</span>' : ""}${chipLinea(l)}${chipEstado(l.estado)}</span></div>
     <div class="linea2">${extra || esc(sub)}</div>
-    <div class="linea2" style="font-size:.75rem">${esc(hace(l.ultimo_mensaje || l.creado))}${l.cita ? " · 📅 " + esc(fFechaHora(l.cita)) : ""}</div>
+    <div class="linea2" style="font-size:.75rem">${esc(hace(l.ultimo_mensaje || l.creado))}</div>
   </button>`;
 }
 function pintarTodo() { pintarInicio(); pintarCrm(); pintarAgenda(); pintarPagos(); pintarChats(); }
@@ -548,27 +549,26 @@ function pintarInicio() {
   const ahora = Date.now(), semana = 7 * 864e5;
   const nuevos7 = ls.filter((l) => ahora - new Date(l.creado) < semana).length;
   const finSemana = ahora + semana;
-  const citasSemana = ls.filter((l) => l.cita && +new Date(l.cita) >= ahora - 36e5 && +new Date(l.cita) < finSemana && !["Perdido", "Frío"].includes(l.estado)).length;
-  const pagadasCrm = ls.filter((l) => l.reserva_pagada || ["Reserva pagada", "Asistió", "Cliente"].includes(l.estado)).length;
+  const citasSemana = eventos().filter((e) => +new Date(e.fecha) >= ahora - 36e5 && +new Date(e.fecha) < finSemana).length;
   const pagosStripe = estado.pagos?.conectado && !estado.pagos.error ? pagosVisibles() : null;
+  // Conversión: solo cuentan los pagos que ha visto Stripe (marcar «Cliente» a mano no es un pago).
+  const pagadasCrm = pagosStripe ? new Set(pagosStripe.filter((p) => p.lead_id).map((p) => p.lead_id)).size : 0;
   const ingresos = pagosStripe ? pagosStripe.reduce((s, p) => s + Number(p.importe), 0) : null;
   const clientes = ls.filter((l) => l.estado === "Cliente").length;
-  const conCita = ls.filter((l) => ["Cita propuesta", "Reserva pagada", "Asistió", "Cliente"].includes(l.estado)).length;
   const conv = ls.length ? Math.round((pagadasCrm / ls.length) * 100) : 0;
   $("#kpis").innerHTML = [
     ["Nuevos contactos", nuevos7, "últimos 7 días"],
-    ["Citas", citasSemana, "próximos 7 días"],
+    ["Clases de prueba", citasSemana, "próximos 7 días"],
     ["Pagos confirmados", pagosStripe ? pagosStripe.length : "—", ingresos === null ? "Stripe sin verificar" : `${ingresos.toLocaleString("es-ES")} € en Stripe`],
     ["Conversión", conv + "%", `${pagadasCrm} pagan de ${ls.length} · ${clientes} clientes`],
   ].map(([t, n, s]) => `<div class="kpi"><div class="label">${t}</div><div class="n">${n}</div><div class="sub">${esc(s)}</div></div>`).join("");
 
-  // Atención: derivados a Javi sin cerrar, citas propuestas sin pagar, seguimientos vencidos, pruebas apuntadas
-  const abiertos = (l) => !["Cliente", "Perdido", "Frío"].includes(l.estado);
+  // Atención: derivados a Javi sin cerrar, avisos (pagos, cuotas, altas), seguimientos vencidos, pruebas apuntadas
+  const abiertos = (l) => !["Perdido", "Frío"].includes(l.estado) && (l.estado !== "Cliente" || l.aviso_wa || l.derivado_a_javi);
   const at = ls.filter(abiertos).map((l) => {
     const motivos = [];
     if (l.derivado_a_javi) motivos.push("Te lo ha pasado el asistente");
     if (l.aviso_wa) motivos.push(l.aviso_wa);
-    if (l.estado === "Cita propuesta" && !l.reserva_pagada) motivos.push("Cita propuesta sin pagar");
     if (l.proximo_seguimiento && +new Date(l.proximo_seguimiento) <= ahora) motivos.push("Seguimiento pendiente");
     const pr = clasesPrueba(l).filter((c) => +new Date(c.fecha) > ahora);
     if (pr.length) motivos.push(`Clase de prueba ${pr[0].clase} ${fFechaHora(pr[0].fecha)}`);
@@ -610,13 +610,12 @@ $("#toggle-crm").addEventListener("click", (e) => { const b = e.target.closest("
 function eventos() {
   const ev = [];
   for (const l of visibles()) {
-    if (l.cita) ev.push({ tipo: "Valoración", fecha: l.cita, l, pagada: l.reserva_pagada || ["Reserva pagada", "Asistió", "Cliente"].includes(l.estado) });
     for (const c of clasesPrueba(l)) ev.push({ tipo: `Clase de prueba · ${c.clase}`, fecha: c.fecha, l });
   }
   return ev.sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
 }
 function eventoHtml(e) {
-  const etiqueta = e.tipo === "Valoración" ? (e.pagada ? `<span class="chip dot" style="--c:#BFCD96">Pagada</span>` : `<span class="chip dot" style="--c:#F2C230">Sin pagar</span>`) : `<span class="chip">Prueba</span>`;
+  const etiqueta = `<span class="chip">Prueba</span>`;
   return `<div class="evento"><div class="hora">${esc(fHora(e.fecha))}</div>${tarjeta(e.l, `${esc(e.tipo)} · ${esc(fmt(e.fecha, { weekday: "short", day: "numeric", month: "short" }))} ${etiqueta}`)}</div>`;
 }
 function pintarAgenda() {
@@ -632,20 +631,18 @@ $("#toggle-agenda").addEventListener("click", (e) => { const b = e.target.closes
 
 function pintarPagos() {
   const p = estado.pagos;
-  const pagadasCrm = visibles().filter((l) => l.reserva_pagada);
   let html = "";
   if (!p) html = `<div class="vacio">Cargando pagos…</div>`;
   else if (!p.conectado && !p.error) {
-    html = `<div class="aviso"><b>Stripe aún no está conectado.</b><br>Para ver aquí los pagos reales hay que añadir una clave de solo lectura de Stripe en Supabase (nombre del secreto: <code>STRIPE_SECRET_KEY</code>). Mientras tanto ves las reservas que has marcado como pagadas en el CRM.</div>`;
+    html = `<div class="aviso"><b>Stripe aún no está conectado.</b><br>Para ver aquí los pagos reales hay que añadir una clave de solo lectura de Stripe en Supabase (nombre del secreto: <code>STRIPE_SECRET_KEY</code>). </div>`;
   } else if (p.error) {
     html = `<div class="aviso">${esc(p.error)}</div>`;
   } else {
     const pagos = pagosVisibles();
     const total = pagos.reduce((s, x) => s + Number(x.importe), 0);
     html = `<div class="kpis" style="margin-bottom:14px"><div class="kpi"><div class="label">Pagos</div><div class="n">${pagos.length}</div></div><div class="kpi"><div class="label">Total</div><div class="n">${total.toLocaleString("es-ES")} €</div></div></div>`;
-    html += pagos.length ? `<table class="pagos"><thead><tr><th>Fecha</th><th>Cliente</th><th class="n">Importe</th></tr></thead><tbody>${pagos.map((x) => `<tr ${x.lead_id ? `data-id="${esc(x.lead_id)}" style="cursor:pointer"` : ""}><td>${esc(fFechaHora(x.fecha))}</td><td>${esc(x.lead_nombre || x.nombre || x.email || "—")}${x.lead_id ? "" : ` <span class="chip" title="No se ha encontrado su ficha">sin ficha</span>`}${x.telefono ? `<br><span class="muted" style="font-size:.8rem">${esc(x.telefono)}</span>` : ""}${x.cita_pagada ? `<br><span class="muted" style="font-size:.8rem">Hueco pagado: ${esc(x.cita_pagada.slice(6,8) + "/" + x.cita_pagada.slice(4,6) + " a las " + x.cita_pagada.slice(9,11) + ":" + x.cita_pagada.slice(11,13))}</span>` : "" }${x.pedido_id && x.oferta?.startsWith("reto_") ? `<br><span class="chip">${x.cancelado_en ? "Pack cancelado" : x.alta_app_en ? "Alta completada" : "Alta pendiente"}</span>${x.aviso_alta_estado ? `<br><small>Invitación: ${esc(x.aviso_alta_estado)}</small>` : ""}${!x.cancelado_en && !x.alta_app_en ? `<br><button class="btn ghost small" data-pack-invitar="${esc(x.pedido_id)}">Copiar invitación</button>` : ""}${!x.cancelado_en ? ` <button class="btn ghost small" data-pack-cancelar="${esc(x.pedido_id)}">Cancelar plazas</button>` : ""}` : ""}</td><td class="n">${esc(x.importe.toLocaleString("es-ES"))} €</td></tr>`).join("")}</tbody></table>` : `<div class="vacio">${filtroLinea ? "No hay pagos para esta línea." : "Todavía no hay pagos en Stripe."}</div>`;
+    html += pagos.length ? `<table class="pagos"><thead><tr><th>Fecha</th><th>Cliente</th><th class="n">Importe</th></tr></thead><tbody>${pagos.map((x) => `<tr ${x.lead_id ? `data-id="${esc(x.lead_id)}" style="cursor:pointer"` : ""}><td>${esc(fFechaHora(x.fecha))}</td><td>${esc(x.lead_nombre || x.nombre || x.email || "—")}${x.lead_id ? "" : ` <span class="chip" title="No se ha encontrado su ficha">sin ficha</span>`}${x.telefono ? `<br><span class="muted" style="font-size:.8rem">${esc(x.telefono)}</span>` : ""}${x.pedido_id && x.oferta?.startsWith("reto_") ? `<br><span class="chip">${x.cancelado_en ? "Pack cancelado" : x.alta_app_en ? "Alta completada" : "Alta pendiente"}</span>${x.aviso_alta_estado ? `<br><small>Invitación: ${esc(x.aviso_alta_estado)}</small>` : ""}${!x.cancelado_en && !x.alta_app_en ? `<br><button class="btn ghost small" data-pack-invitar="${esc(x.pedido_id)}">Copiar invitación</button>` : ""}${!x.cancelado_en ? ` <button class="btn ghost small" data-pack-cancelar="${esc(x.pedido_id)}">Cancelar plazas</button>` : ""}` : ""}</td><td class="n">${esc(x.importe.toLocaleString("es-ES"))} €</td></tr>`).join("")}</tbody></table>` : `<div class="vacio">${filtroLinea ? "No hay pagos para esta línea." : "Todavía no hay pagos en Stripe."}</div>`;
   }
-  html += `<div class="bloque"><h3>Reservas históricas marcadas en el CRM</h3>${pagadasCrm.length ? `<div class="lista">${pagadasCrm.map((l) => tarjeta(l)).join("")}</div>` : `<div class="vacio">Ninguna todavía.</div>`}</div>`;
   $("#pagos").innerHTML = html;
 }
 
@@ -657,8 +654,9 @@ $("#pagos").addEventListener("click",async(e)=>{
     if(boton.dataset.packInvitar){
       const {enlace}=await api("pack_invitar",{pedido_id:boton.dataset.packInvitar});
       await navigator.clipboard.writeText(enlace);alert("Invitación copiada. Envíala al cliente.");
-    }else if(confirm("¿Cancelar las plazas futuras y la tarifa del pack en la app? Tendrás que revisar por separado las cuotas y devoluciones en Stripe.")){
-      await api("pack_cancelar",{pedido_id:boton.dataset.packCancelar});
+    }else if(confirm("¿Cancelar el pack? Se quitan las plazas futuras y la tarifa en la app, y se cancelan las cuotas pendientes en Stripe. Las devoluciones, si las hay, se hacen aparte en Stripe.")){
+      const r=await api("pack_cancelar",{pedido_id:boton.dataset.packCancelar});
+      if(r?.aviso) alert(r.aviso);
       estado.pagos=await api("pagos");pintarPagos();
     }
   }catch(error){alert(error.message||"No se pudo completar la operación.");}finally{boton.disabled=false;}
@@ -752,7 +750,6 @@ function abrirFicha(id) {
       <dt>Experiencia</dt><dd>${esc(l.experiencia || "—")}</dd>
       <dt>Le frena</dt><dd>${esc(l.obstaculo || "—")}</dd>
       <dt>Le interesa</dt><dd>${esc(nombreLinea(l.producto_interes) || "—")}</dd>
-      <dt>Cita</dt><dd>${esc(fFechaHora(l.cita))}${l.cita ? (l.reserva_pagada ? " · pagada" : " · sin pagar") : ""}</dd>
       ${pruebas.map((p) => `<dt>Clase prueba</dt><dd>${esc(p.clase)} · ${esc(fFechaHora(p.fecha))}</dd>`).join("")}
       <dt>Origen</dt><dd>${esc([l.canal, l.anuncio_origen].filter(Boolean).join(" · ") || "—")}</dd>
       <dt>Creado</dt><dd>${esc(fFechaHora(l.creado))}</dd>
@@ -760,8 +757,7 @@ function abrirFicha(id) {
     </dl>
 
     <div class="grupo"><span class="label">Estado</span>
-      <select id="f-estado">${ESTADOS.map((e) => `<option ${e === l.estado ? "selected" : ""}>${esc(e)}</option>`).join("")}</select>
-      <label class="check"><input type="checkbox" id="f-pagada" ${l.reserva_pagada ? "checked" : ""}> Reserva histórica marcada como pagada</label>
+      <select id="f-estado">${(ESTADOS.includes(l.estado) ? ESTADOS : [l.estado, ...ESTADOS]).map((e) => `<option ${e === l.estado ? "selected" : ""}>${esc(e)}</option>`).join("")}</select>
       <label class="check"><input type="checkbox" id="f-derivado" ${l.derivado_a_javi ? "checked" : ""}> Pendiente de que le escriba yo</label>
     </div>
     <div class="grupo"><span class="label">Seguimiento WhatsApp</span>
@@ -771,7 +767,6 @@ function abrirFicha(id) {
       <label class="check"><input type="checkbox" id="f-memoria" ${l.memoria_wa !== false ? "checked" : ""}> Mantener memoria del chat</label>
       ${l.aviso_wa ? '<label class="check"><input type="checkbox" id="f-resuelto"> Aviso revisado</label>' : ""}
     </div>
-    <div class="grupo"><span class="label">Cita de valoración</span><input type="datetime-local" id="f-cita" value="${esc(aLocalMadrid(l.cita))}"></div>
     <div class="grupo"><span class="label">Próximo seguimiento</span><input type="datetime-local" id="f-seguimiento" value="${esc(aLocalMadrid(l.proximo_seguimiento))}"></div>
     <div class="grupo"><span class="label">Notas</span><textarea id="f-notas" placeholder="Sin datos de salud">${esc(l.notas || "")}</textarea>
       <div class="botones"><button class="btn" id="guardar">Guardar cambios</button></div></div>
@@ -799,10 +794,8 @@ async function guardarFicha(l) {
   if (seguimiento && consentimiento && !l.seguimiento_wa) cambios.derivado_a_javi = false;
   if ($("#f-resuelto")?.checked) cambios.aviso_wa = null;
   const est = $("#f-estado").value; if (est !== l.estado) cambios.estado = est;
-  const pag = $("#f-pagada").checked; if (pag !== !!l.reserva_pagada) cambios.reserva_pagada = pag;
   const der = $("#f-derivado").checked; if (der !== !!l.derivado_a_javi) cambios.derivado_a_javi = der;
   const notas = $("#f-notas").value; if (notas !== (l.notas || "")) cambios.notas = notas;
-  const cita = $("#f-cita").value; if (cita !== aLocalMadrid(l.cita)) cambios.cita = aIsoMadrid(cita);
   const seg = $("#f-seguimiento").value; if (seg !== aLocalMadrid(l.proximo_seguimiento)) cambios.proximo_seguimiento = aIsoMadrid(seg);
   if (!Object.keys(cambios).length) { b.disabled = false; toast("No hay cambios"); return; }
   try {
