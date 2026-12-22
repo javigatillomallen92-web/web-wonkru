@@ -1,0 +1,33 @@
+{
+ "slides": [
+  {
+   "tipo": "portada",
+   "titulo": "¿Corres? Esto le falta a tu semana",
+   "texto": "Tres cosas que no se entrenan corriendo."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "Fuerza",
+   "gancho": "Clase Tone.",
+   "texto": "Piernas, tren superior y cuerpo completo con movimientos sencillos."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "Aguante con carga",
+   "gancho": "Clase Hybrid.",
+   "texto": "Remo, ski y bike con fuerza funcional, por estaciones."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "Movilidad",
+   "gancho": "Clase Mobility.",
+   "texto": "De cuerpo completo y de zonas concretas, para moverte mejor."
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Ven a probar una clase",
+   "texto": "Escríbenos PRUEBA por mensaje y te reservamos plaza.",
+   "lugar": "Utebo, a diez minutos de Zaragoza"
+  }
+ ]
+}

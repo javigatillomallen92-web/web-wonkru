@@ -1,0 +1,39 @@
+{
+ "slides": [
+  {
+   "titulo": "¿Cuánto hay que moverse a la semana?",
+   "tipo": "portada",
+   "texto": "Esto recomienda la OMS para adultos."
+  },
+  {
+   "titulo": "De 150 a 300 minutos",
+   "tipo": "texto",
+   "gancho": "De actividad moderada.",
+   "texto": "Caminar a buen paso cuenta. Son unos 30 minutos, cinco días a la semana."
+  },
+  {
+   "titulo": "O de 75 a 150",
+   "tipo": "texto",
+   "gancho": "Si la actividad es intensa.",
+   "texto": "También puedes combinar días suaves y días fuertes."
+  },
+  {
+   "titulo": "Y fuerza, 2 días",
+   "tipo": "texto",
+   "gancho": "Es la parte que más se olvida.",
+   "texto": "Al menos dos días, trabajando los grandes grupos musculares."
+  },
+  {
+   "titulo": "¿Vas muy lejos?",
+   "tipo": "texto",
+   "gancho": "Empieza con lo que puedas.",
+   "texto": "Algo de movimiento es mejor que nada. Ya irás sumando."
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Ven a probar una clase",
+   "texto": "Escríbenos PRUEBA por mensaje y te reservamos plaza.",
+   "lugar": "Utebo, a diez minutos de Zaragoza"
+  }
+ ]
+}

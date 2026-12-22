@@ -1,0 +1,39 @@
+{
+ "slides": [
+  {
+   "tipo": "portada",
+   "titulo": "Tu propósito no necesita más ganas. Necesita un horario",
+   "texto": "Cuatro cosas que ayudan a no dejarlo."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "Elige dos días",
+   "gancho": "Siempre los mismos.",
+   "texto": "Hay clases por la mañana y por la tarde, de lunes a viernes."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "Reserva la clase",
+   "gancho": "Si está en la agenda, cuesta menos fallar.",
+   "texto": "Trátala como cualquier otra cita."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "Ven con alguien",
+   "gancho": "Quedar con otra persona te empuja.",
+   "texto": "Y si vienes por tu cuenta, el grupo te recibe igual."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "No busques el día 10",
+   "gancho": "Un entreno regular también cuenta.",
+   "texto": "Lo que importa es volver la semana siguiente."
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Ven a probar una clase",
+   "texto": "Escríbenos PRUEBA por mensaje y te reservamos plaza.",
+   "lugar": "Utebo, a diez minutos de Zaragoza"
+  }
+ ]
+}

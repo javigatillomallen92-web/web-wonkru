@@ -1,0 +1,39 @@
+{
+ "slides": [
+  {
+   "tipo": "portada",
+   "titulo": "«No puedo ir, tengo a los niños»",
+   "texto": "Para eso tenemos una kids zone."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "Un rincón para ellos",
+   "gancho": "Con juegos, dentro del box.",
+   "texto": "Se entretienen mientras tú entrenas."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "Una hora para ti",
+   "gancho": "Lo que dura cada clase.",
+   "texto": "Entras, entrenas y sales con el día hecho."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "Mañana o tarde",
+   "gancho": "Hay clases de lunes a viernes.",
+   "texto": "Y Hero WOD los sábados a las 11:00."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "Y sales listo",
+   "gancho": "Tenemos vestuarios y duchas.",
+   "texto": "Para seguir con tu día sin pasar por casa."
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Ven a probar una clase",
+   "texto": "Escríbenos PRUEBA por mensaje y te reservamos plaza.",
+   "lugar": "Utebo, a diez minutos de Zaragoza"
+  }
+ ]
+}

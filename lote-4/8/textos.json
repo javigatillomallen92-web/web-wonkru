@@ -1,0 +1,39 @@
+{
+ "slides": [
+  {
+   "tipo": "portada",
+   "titulo": "¿Cross, Tone o Hybrid?",
+   "texto": "Elige tu clase según lo que buscas."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "Cross",
+   "gancho": "Si te aburre hacer siempre lo mismo.",
+   "texto": "Calentamiento, fuerza y el WOD: un bloque intenso que mezcla pesas, gimnásticos y cardio."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "Tone",
+   "gancho": "Si quieres fuerza con ejercicios sencillos.",
+   "texto": "Mancuernas, barras, gomas y peso corporal, en superseries. Siempre acabamos con core."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "Hybrid",
+   "gancho": "Si lo que buscas es aguantar más.",
+   "texto": "Remo, ski y bike con fuerza funcional, por estaciones. Individual, en pareja o en equipo."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "¿Es tu primera vez?",
+   "gancho": "Las tres son para todos los niveles.",
+   "texto": "El coach adapta el peso y los ejercicios a ti."
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Ven a probar una clase",
+   "texto": "Escríbenos PRUEBA por mensaje y te reservamos plaza.",
+   "lugar": "Utebo, a diez minutos de Zaragoza"
+  }
+ ]
+}

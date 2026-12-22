@@ -1,0 +1,39 @@
+{
+ "slides": [
+  {
+   "tipo": "portada",
+   "titulo": "«Primero me pongo en forma y luego voy»",
+   "texto": "Lo oímos mucho. Y es al revés."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "«No tengo nivel»",
+   "gancho": "Cada ejercicio se adapta.",
+   "texto": "Menos peso, menos repeticiones o una versión más fácil."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "«Me van a mirar»",
+   "gancho": "Hay gente de todos los niveles.",
+   "texto": "Y cada cual está a lo suyo, que bastante tiene."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "«No tengo tiempo»",
+   "gancho": "Es una hora.",
+   "texto": "Por la mañana o por la tarde, tú eliges."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "«No sé hacerlo»",
+   "gancho": "Para eso está el coach.",
+   "texto": "Dirige la clase y te corrige en cada movimiento."
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Ven a probar una clase",
+   "texto": "Escríbenos PRUEBA por mensaje y te reservamos plaza.",
+   "lugar": "Utebo, a diez minutos de Zaragoza"
+  }
+ ]
+}

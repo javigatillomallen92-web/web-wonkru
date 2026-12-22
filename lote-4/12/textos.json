@@ -1,0 +1,39 @@
+{
+ "slides": [
+  {
+   "titulo": "Sentadilla: 4 claves para hacerla bien",
+   "tipo": "portada",
+   "texto": "Con barra o sin nada, sirven igual."
+  },
+  {
+   "titulo": "Los pies",
+   "tipo": "texto",
+   "gancho": "A la anchura de los hombros, más o menos.",
+   "texto": "Con las puntas un poco hacia fuera, como te resulte cómodo."
+  },
+  {
+   "titulo": "Las rodillas",
+   "tipo": "texto",
+   "gancho": "Siguen la dirección de los pies.",
+   "texto": "Que no se te vayan hacia dentro al subir."
+  },
+  {
+   "titulo": "Los talones",
+   "tipo": "texto",
+   "gancho": "Siempre en el suelo.",
+   "texto": "Si se levantan, baja un poco menos o quita peso."
+  },
+  {
+   "titulo": "Hasta dónde bajar",
+   "tipo": "texto",
+   "gancho": "Hasta donde controles.",
+   "texto": "La profundidad se gana poco a poco. Primero, que salga bien."
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Ven a probar una clase",
+   "texto": "Escríbenos PRUEBA por mensaje y te reservamos plaza.",
+   "lugar": "Utebo, a diez minutos de Zaragoza"
+  }
+ ]
+}

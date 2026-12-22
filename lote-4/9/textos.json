@@ -1,0 +1,39 @@
+{
+ "slides": [
+  {
+   "tipo": "portada",
+   "titulo": "WOD, AMRAP, EMOM: diccionario para tu primer día",
+   "texto": "Cuatro palabras y ya hablas nuestro idioma."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "WOD",
+   "gancho": "El entrenamiento del día.",
+   "texto": "Viene del inglés: workout of the day. Cada día toca uno distinto."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "AMRAP",
+   "gancho": "Todas las rondas que puedas.",
+   "texto": "Hay un tiempo fijo y cada persona llega hasta donde llega."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "EMOM",
+   "gancho": "Una tarea al empezar cada minuto.",
+   "texto": "Si acabas antes, descansas hasta el minuto siguiente."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "Open box",
+   "gancho": "La zona libre del box.",
+   "texto": "Para hacer tu propio entreno a la vez que hay clase."
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Ven a probar una clase",
+   "texto": "Escríbenos PRUEBA por mensaje y te reservamos plaza.",
+   "lugar": "Utebo, a diez minutos de Zaragoza"
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "slides": [
+  {
+   "titulo": "Peso muerto: 4 claves para hacerlo bien",
+   "tipo": "portada",
+   "texto": "Guárdatelo para tu próximo entreno."
+  },
+  {
+   "titulo": "La barra, cerca",
+   "tipo": "texto",
+   "gancho": "Colócala sobre la mitad del pie.",
+   "texto": "Pies a la anchura de la cadera. Al subir, la barra va pegada a las piernas."
+  },
+  {
+   "titulo": "Espalda firme",
+   "tipo": "texto",
+   "gancho": "Aprieta el abdomen antes de tirar.",
+   "texto": "La espalda mantiene su forma natural de principio a fin. Si se redondea, baja peso."
+  },
+  {
+   "titulo": "Empuja el suelo",
+   "tipo": "texto",
+   "gancho": "No des un tirón.",
+   "texto": "Haz fuerza con todo el pie y sube cadera y rodillas a la vez."
+  },
+  {
+   "titulo": "Baja con control",
+   "tipo": "texto",
+   "gancho": "La bajada también cuenta.",
+   "texto": "Lleva la cadera atrás y dobla las rodillas. Sin soltar la espalda."
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Ven a probar una clase",
+   "texto": "Escríbenos PRUEBA por mensaje y te reservamos plaza.",
+   "lugar": "Utebo, a diez minutos de Zaragoza"
+  }
+ ]
+}

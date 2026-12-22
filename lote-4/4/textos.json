@@ -1,0 +1,39 @@
+{
+ "slides": [
+  {
+   "tipo": "portada",
+   "titulo": "Más de 40: empieza por la fuerza",
+   "texto": "Y empieza por lo sencillo."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "Sin complicarse",
+   "gancho": "Mancuernas, barras, gomas y tu propio peso.",
+   "texto": "Movimientos sencillos y controlados."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "A tu ritmo",
+   "gancho": "Empiezas con el peso que te va bien.",
+   "texto": "El coach te corrige y te dice cuándo subir."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "Muévete mejor",
+   "gancho": "En Mobility trabajas todo el cuerpo.",
+   "texto": "Va muy bien junto a las clases de fuerza."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "Con compañía",
+   "gancho": "Entrenas en grupo, una hora.",
+   "texto": "Con gente de todos los niveles."
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Ven a probar una clase",
+   "texto": "Escríbenos PRUEBA por mensaje y te reservamos plaza.",
+   "lugar": "Utebo, a diez minutos de Zaragoza"
+  }
+ ]
+}

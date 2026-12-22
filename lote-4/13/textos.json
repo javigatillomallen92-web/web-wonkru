@@ -1,0 +1,39 @@
+{
+ "slides": [
+  {
+   "titulo": "¿Agujetas? Lo que conviene saber",
+   "tipo": "portada",
+   "texto": "Y cuándo hay que consultar."
+  },
+  {
+   "titulo": "Son normales",
+   "tipo": "texto",
+   "gancho": "Sobre todo al empezar o al cambiar de ejercicio.",
+   "texto": "Suelen aparecer entre uno y tres días después y duran unos pocos días."
+  },
+  {
+   "titulo": "No son una medalla",
+   "tipo": "texto",
+   "gancho": "Sin agujetas también se progresa.",
+   "texto": "Un buen entreno no se mide por lo que te duele mañana."
+  },
+  {
+   "titulo": "Qué ayuda",
+   "tipo": "texto",
+   "gancho": "Descanso y movimiento suave.",
+   "texto": "Un paseo o estirar con calma. Deja lo intenso para cuando se pase."
+  },
+  {
+   "titulo": "Cuándo consultar",
+   "tipo": "texto",
+   "gancho": "Si dura más de una semana o el dolor es agudo.",
+   "texto": "Con orina muy oscura o mucha hinchazón, ve a urgencias."
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Ven a probar una clase",
+   "texto": "Escríbenos PRUEBA por mensaje y te reservamos plaza.",
+   "lugar": "Utebo, a diez minutos de Zaragoza"
+  }
+ ]
+}

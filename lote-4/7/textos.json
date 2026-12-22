@@ -1,0 +1,33 @@
+{
+ "slides": [
+  {
+   "tipo": "portada",
+   "titulo": "¿Opositas? Que las físicas no te dejen fuera",
+   "texto": "Las preparamos en Utebo."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "Tu convocatoria",
+   "gancho": "El plan sale de tus pruebas y tus marcas.",
+   "texto": "Bombero, Guardia Civil, Policía Local, Policía Nacional y Ejército."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "Lo que te piden",
+   "gancho": "Carrera, fuerza, dominadas y saltos.",
+   "texto": "También los circuitos de tu examen."
+  },
+  {
+   "tipo": "texto",
+   "titulo": "Marcas y simulacros",
+   "gancho": "Medimos cómo vas.",
+   "texto": "Y ensayamos el examen antes del día del examen."
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Ven a probar una clase",
+   "texto": "Escríbenos PRUEBA por mensaje y te reservamos plaza.",
+   "lugar": "Utebo, a diez minutos de Zaragoza"
+  }
+ ]
+}
