@@ -250,7 +250,7 @@ table.pagos td.n{text-align:right;font-variant-numeric:tabular-nums}
 
     <section class="vista" id="v-chats">
       <div class="titulo"><h2>Conversaciones</h2></div>
-      <div class="filtros"><input type="search" aria-label="Buscar conversaciones" id="buscar-chat" placeholder="Buscar en nombres y resúmenes…"></div>
+      <div class="filtros"><input type="search" aria-label="Buscar conversaciones" id="buscar-chat" placeholder="Buscar nombre, móvil o texto…"></div>
       <div class="lista" id="chats"></div>
     </section>
 
@@ -445,7 +445,7 @@ let vista = "inicio", vistaClientes = "inicio", vistaSocios = "socios", clientes
 let versionDatos = 0;
 
 const leadsValidos = (leads) => leads.filter((l) => verPruebas || !(l.sesion || "").startsWith("prueba-"));
-const visibles = () => leadsValidos(estado.leads).filter((l) => !filtroLinea || l.linea === filtroLinea || l.linea === "Reto y Box");
+const visibles = () => leadsValidos(estado.leads).filter((l) => !filtroLinea || !l.linea || l.linea === filtroLinea || l.linea === "Reto y Box"); // sin línea = aún sin clasificar: se ve siempre
 function pagosVisibles() {
   const pagos = estado.pagos?.pagos || [];
   const ids = new Set(visibles().map((l) => String(l.id)));
@@ -662,12 +662,40 @@ $("#pagos").addEventListener("click",async(e)=>{
   }catch(error){alert(error.message||"No se pudo completar la operación.");}finally{boton.disabled=false;}
 });
 
+// Socios que nos han escrito por WhatsApp: su chat lo guarda el seguimiento, pero también se ve aquí.
+function chatsSocios() {
+  const ultimo = new Map(), escribio = new Set();
+  for (const m of mensajesSeguimiento) { // del más reciente al más antiguo
+    if (m.rol === "sistema") continue;
+    const id = String(m.user_id);
+    if (!ultimo.has(id)) ultimo.set(id, m);
+    if (m.rol === "socio") escribio.add(id);
+  }
+  const fichas = new Map((socios.socios || []).map((s) => [String(s.user_id), s]));
+  for (const [id, s] of fichas) if (s.ultima_respuesta_en) escribio.add(id);
+  return [...escribio].map((id) => {
+    const s = fichas.get(id), m = ultimo.get(id);
+    return { id, nombre: s?.nombre || m?.nombre, telefono: s?.telefono, texto: m?.texto || "", fecha: m?.creado || s?.ultima_respuesta_en, atencion: !!(s?.requiere_atencion || s?.javi_al_mando) };
+  });
+}
+function tarjetaSocio(c) {
+  return `<button class="tarjeta" data-socio="${esc(c.id)}">
+    <div class="linea1"><span class="nombre">${esc(c.nombre || "Sin nombre")}${c.atencion ? " ⚠️" : ""}</span><span style="display:flex;gap:4px">${chatsNuevos.has("socio-" + c.id) ? '<span class="chip ok">Nuevo</span>' : ""}<span class="chip">Socio</span></span></div>
+    <div class="linea2">${esc(c.texto || "Ver conversación")}</div>
+    <div class="linea2" style="font-size:.75rem">${esc(hace(c.fecha))}</div>
+  </button>`;
+}
 function pintarChats() {
   const q = $("#buscar-chat").value.trim().toLowerCase();
-  const ls = visibles().filter((l) => l.mensajes > 0 && (!q || [l.nombre, l.resumen, l.objetivo].some((x) => (x || "").toLowerCase().includes(q))))
-    .sort((a, b) => new Date(b.ultimo_mensaje || b.creado) - new Date(a.ultimo_mensaje || a.creado));
-  $("#chats").innerHTML = ls.length ? ls.map((l) => tarjeta(l, l.resumen ? esc(l.resumen) : `${esc(l.mensajes)} mensajes · <i>sin resumen todavía</i>`, chatsNuevos.has(l.sesion))).join("") : `<div class="vacio">No hay conversaciones todavía.</div>`;
+  const coincide = (...campos) => !q || campos.some((x) => (x || "").toLowerCase().includes(q));
+  const lista = visibles().filter((l) => l.mensajes > 0 && coincide(l.nombre, l.telefono, l.resumen, l.objetivo))
+    .map((l) => ({ fecha: l.ultimo_mensaje || l.creado, html: tarjeta(l, l.resumen ? esc(l.resumen) : `${esc(l.mensajes)} mensajes · <i>sin resumen todavía</i>`, chatsNuevos.has(l.sesion)) }));
+  // Los socios no son de ninguna línea de venta: salen con «Todos».
+  if (!filtroLinea) for (const c of chatsSocios()) if (coincide(c.nombre, c.telefono, c.texto)) lista.push({ fecha: c.fecha, html: tarjetaSocio(c) });
+  lista.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+  $("#chats").innerHTML = lista.length ? lista.map((x) => x.html).join("") : `<div class="vacio">No hay conversaciones todavía.</div>`;
 }
+$("#chats").addEventListener("click", (e) => { const b = e.target.closest("[data-socio]"); if (b) abrirChatSocio(b.dataset.socio); });
 $("#buscar-chat").addEventListener("input", pintarChats);
 
 // ---------- Ficha ----------
@@ -894,6 +922,7 @@ async function cargarSocios(version) {
   if (version !== versionDatos) return;
   socios = d;
   pintarSinMover(pintarSocios);
+  pintarSinMover(pintarChats);
   if (fichaAbierta?.tipo === "socio") refrescarFicha(abrirSocio, fichaAbierta.id, "#s-historial");
 }
 function estadoSocio(s) {
@@ -1041,14 +1070,14 @@ function pintarSeguimiento() {
   </button>`).join("") : `<div class="vacio">${seguimientoCargado ? "No hay mensajes con este filtro." : "Cargando mensajes…"}</div>`;
 }
 $("#filtro-seguimiento").addEventListener("change", pintarSeguimiento);
-$("#seguimiento").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-socio]");
-  if (!b) return;
-  abrirSocio(b.dataset.socio);
-  verHistorialSocio(b.dataset.socio).then(() => {
-    if (fichaAbierta?.tipo === "socio" && fichaAbierta.id === b.dataset.socio) $("#s-historial")?.scrollIntoView({ block: "start" });
+function abrirChatSocio(id) {
+  abrirSocio(id);
+  verHistorialSocio(id).then(() => {
+    if (chatsNuevos.delete("socio-" + id)) pintarSinMover(pintarChats);
+    if (fichaAbierta?.tipo === "socio" && fichaAbierta.id === id) $("#s-historial")?.scrollIntoView({ block: "start" });
   }).catch((error) => toast(error.message));
-});
+}
+$("#seguimiento").addEventListener("click", (e) => { const b = e.target.closest("[data-socio]"); if (b) abrirChatSocio(b.dataset.socio); });
 
 async function cargarSeguimiento(version, avisar) {
   const d = await api("seguimiento", { ver_pruebas: verPruebas, desde: ultimoSeguimiento });
@@ -1064,10 +1093,13 @@ async function cargarSeguimiento(version, avisar) {
   mensajesSeguimiento = [...conocidos.values()].sort((a, b) => new Date(b.creado) - new Date(a.creado) || Number(b.id) - Number(a.id));
   ultimoSeguimiento = d.ultimo_id || ultimoSeguimiento;
   seguimientoCargado = true;
-  pintarSinMover(pintarSeguimiento);
   if (avisar) for (const m of nuevos.values()) {
-    if (m.rol === "socio") avisarEnDispositivo("Un socio ha respondido", "seguimiento", m.id);
+    if (m.rol !== "socio") continue;
+    chatsNuevos.add("socio-" + m.user_id);
+    avisarEnDispositivo("Un socio ha escrito", "seguimiento", m.id);
   }
+  pintarSinMover(pintarSeguimiento);
+  pintarSinMover(pintarChats);
 }
 
 // ---------- Instalación y avisos ----------
