@@ -121,6 +121,16 @@ nav.tabs button+button{border-left:1px solid var(--line)}
 .columna{flex:0 0 82%;max-width:300px;scroll-snap-align:start;background:#101010;border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:120px}
 @media(min-width:760px){.columna{flex-basis:250px}}
 .columna h4{margin:2px 4px 4px;font-size:.85rem;display:flex;justify-content:space-between}
+.columna .nota-col{margin:-2px 4px 4px;font-size:.75rem;color:var(--muted);line-height:1.35}
+.columna.destino{border-color:var(--c,var(--sage));background:color-mix(in srgb,var(--c,var(--sage)) 10%,#101010)}
+.ayuda-tablero{font-size:.8rem;color:var(--muted);margin:0 0 10px}
+.kanban .tarjeta{touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.kanban .tarjeta.cogida{opacity:.35}
+.kanban.arrastrando{scroll-snap-type:none}
+.fantasma{position:fixed;z-index:30;pointer-events:none;transform:rotate(2deg);box-shadow:0 12px 30px rgba(0,0,0,.6);border-color:var(--sage)!important;opacity:.95}
+.papelera{position:fixed;left:50%;bottom:calc(var(--tabh) + 14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;padding:.8em 1.4em;border-radius:999px;border:1px dashed #E5534B;background:rgba(20,10,10,.95);color:#F2A09B;font-weight:600;font-size:.9rem;white-space:nowrap}
+.papelera.destino{background:#E5534B;color:#fff;border-style:solid}
+.btn.peligro{background:transparent;color:#F2A09B;border-color:#7a3430}
 
 /* Agenda */
 .dia{margin-bottom:16px}
@@ -299,8 +309,10 @@ const FUNCION = SUPABASE + "/functions/v1/panel-crm";
 const FUNCION_SOCIOS = SUPABASE + "/functions/v1/agente-socios";
 const CLAVE_SESION = "wonkru-panel-sesion";
 // Sin valoración ni reserva de 30 €: ya no existen los estados «Cita propuesta» ni «Reserva pagada».
-const ESTADOS = ["Nuevo", "Cualificado", "Asistió", "Cliente", "Perdido", "Frío"];
-const COLORES = { "Nuevo": "#A6A39B", "Cualificado": "#17B2A2", "Cita propuesta": "#F2C230", "Reserva pagada": "#BFCD96", "Asistió": "#7FB3F5", "Cliente": "#5BD08A", "Perdido": "#E5534B", "Frío": "#6C7A89" };
+// «En seguimiento»: ha empezado el Pack En Forma; el agente de socios le hace el seguimiento por WhatsApp.
+const ESTADOS = ["Nuevo", "Cualificado", "Asistió", "Cliente", "En seguimiento", "Perdido", "Frío"];
+const NOTA_SEGUIMIENTO = "Han empezado el Pack En Forma. El agente les hace el seguimiento por WhatsApp.";
+const COLORES = { "Nuevo": "#A6A39B", "Cualificado": "#17B2A2", "Cita propuesta": "#F2C230", "Reserva pagada": "#BFCD96", "Asistió": "#7FB3F5", "Cliente": "#5BD08A", "En seguimiento": "#C59BF0", "Perdido": "#E5534B", "Frío": "#6C7A89" };
 const TZ = "Europe/Madrid";
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -534,12 +546,26 @@ function chipEstado(e) { return `<span class="chip dot" style="--c:${COLORES[e] 
 // Reto / Box / Reto y Box (lo marca el asistente de WhatsApp)
 const nombreLinea = (linea) => ({ Reto: "Pack En Forma", Box: "Tarifas", "Reto y Box": "Pack En Forma y Tarifas" }[linea] || linea);
 function chipLinea(l) { return l.linea ? `<span class="chip">${esc(nombreLinea(l.linea))}</span>` : ""; }
+// Estado del seguimiento por WhatsApp del agente de socios (solo para quien está «En seguimiento»)
+function estadoSocioLead(l) {
+  const s = l.socio;
+  if (!s) return { ok: false, txt: "Aún no está en la app: el agente empieza cuando tenga el alta" };
+  if (s.baja) return { ok: false, txt: "Ha pedido no recibir mensajes" };
+  if (!s.consentimiento) return { ok: false, txt: "Sin permiso de WhatsApp: el agente no le escribe" };
+  if (s.javi_al_mando) return { ok: false, txt: "La llevas tú: el agente no le escribe" };
+  return { ok: true, txt: "Seguimiento por WhatsApp activo" + (s.proximo ? " · próximo " + fFechaHora(s.proximo) : "") };
+}
+function chipSocio(l) {
+  if (l.estado !== "En seguimiento") return "";
+  const e = estadoSocioLead(l);
+  return `<div class="linea2" style="font-size:.75rem;color:${e.ok ? "var(--sage)" : "#F2C230"}">${e.ok ? "📲" : "⚠️"} ${esc(e.txt)}</div>`;
+}
 function tarjeta(l, extra = "", nuevo = false) {
   const sub = [l.objetivo, nombreLinea(l.producto_interes)].filter(Boolean).join(" · ") || l.notas || (l.mensajes ? `${l.mensajes} mensajes` : "Sin datos todavía");
   return `<button class="tarjeta" data-id="${esc(l.id)}">
     <div class="linea1"><span class="nombre">${esc(l.nombre || "Sin nombre")}${l.derivado_a_javi ? " ⚠️" : ""}</span><span style="display:flex;gap:4px">${nuevo ? '<span class="chip ok">Nuevo</span>' : ""}${chipLinea(l)}${chipEstado(l.estado)}</span></div>
     <div class="linea2">${extra || esc(sub)}</div>
-    <div class="linea2" style="font-size:.75rem">${esc(hace(l.ultimo_mensaje || l.creado))}</div>
+    ${chipSocio(l)}<div class="linea2" style="font-size:.75rem">${esc(hace(l.ultimo_mensaje || l.creado))}</div>
   </button>`;
 }
 function pintarTodo() { pintarInicio(); pintarCrm(); pintarAgenda(); pintarPagos(); pintarChats(); }
@@ -564,7 +590,7 @@ function pintarInicio() {
   ].map(([t, n, s]) => `<div class="kpi"><div class="label">${t}</div><div class="n">${n}</div><div class="sub">${esc(s)}</div></div>`).join("");
 
   // Atención: derivados a Javi sin cerrar, avisos (pagos, cuotas, altas), seguimientos vencidos, pruebas apuntadas
-  const abiertos = (l) => !["Perdido", "Frío"].includes(l.estado) && (l.estado !== "Cliente" || l.aviso_wa || l.derivado_a_javi);
+  const abiertos = (l) => !["Perdido", "Frío"].includes(l.estado) && (!["Cliente", "En seguimiento"].includes(l.estado) || l.aviso_wa || l.derivado_a_javi);
   const at = ls.filter(abiertos).map((l) => {
     const motivos = [];
     if (l.derivado_a_javi) motivos.push("Te lo ha pasado el asistente");
@@ -595,12 +621,130 @@ function pintarCrm() {
   if (modoCrm === "lista") {
     $("#crm-cuerpo").innerHTML = ls.length ? `<div class="lista">${ls.map((l) => tarjeta(l)).join("")}</div>` : `<div class="vacio">${estado.leads.length ? "No hay fichas con ese filtro." : "Todavía no hay fichas. Aparecerán aquí en cuanto alguien hable con el asistente."}</div>`;
   } else {
-    $("#crm-cuerpo").innerHTML = `<div class="kanban">${ESTADOS.map((e) => {
+    $("#crm-cuerpo").innerHTML = `<p class="ayuda-tablero">Mantén pulsada una ficha y arrástrala a su columna. Para borrarla, suéltala en la papelera.</p><div class="kanban">${ESTADOS.map((e) => {
       const col = ls.filter((l) => l.estado === e);
-      return `<div class="columna"><h4><span>${chipEstado(e)}</span><span class="muted">${col.length}</span></h4>${col.map((l) => tarjeta(l)).join("") || `<div class="muted" style="font-size:.8rem;padding:6px">Vacío</div>`}</div>`;
+      return `<div class="columna" data-estado="${esc(e)}" style="--c:${COLORES[e] || "#888"}"><h4><span>${chipEstado(e)}</span><span class="muted">${col.length}</span></h4>${e === "En seguimiento" ? `<p class="nota-col">${esc(NOTA_SEGUIMIENTO)}</p>` : ""}${col.map((l) => tarjeta(l)).join("") || `<div class="muted" style="font-size:.8rem;padding:6px">Vacío</div>`}</div>`;
     }).join("")}</div>`;
   }
 }
+
+// ---------- Tablero: arrastrar fichas entre columnas y a la papelera ----------
+async function moverLead(id, nuevo) {
+  const l = estado.leads.find((x) => String(x.id) === String(id));
+  if (!l || l.estado === nuevo) return;
+  const previo = l.estado;
+  l.estado = nuevo;
+  pintarSinMover(pintarTodo);
+  try {
+    const { lead } = await api("actualizar", { id: l.id, estado: nuevo });
+    Object.assign(l, lead);
+    pintarSinMover(pintarTodo);
+    if (nuevo === "En seguimiento") {
+      const e = estadoSocioLead(l);
+      toast(e.ok ? "En seguimiento: el agente le escribirá por WhatsApp" : "En seguimiento. Ojo: " + e.txt.charAt(0).toLowerCase() + e.txt.slice(1));
+    } else toast(`Movido a ${nuevo}`);
+    pedirActualizacion(true);
+  } catch (e) {
+    l.estado = previo;
+    pintarSinMover(pintarTodo);
+    toast(e.message);
+  }
+}
+async function borrarLead(id) {
+  const l = estado.leads.find((x) => String(x.id) === String(id));
+  if (!l) return;
+  if (!confirm(`¿Borrar la ficha de ${l.nombre || "este cliente"}? Se borran también sus mensajes del chat. No se puede deshacer.`)) return;
+  try {
+    await api("borrar", { id: l.id });
+    estado.leads = estado.leads.filter((x) => x !== l);
+    if (fichaAbierta?.tipo === "cliente" && String(fichaAbierta.id) === String(l.id)) cerrarFicha();
+    pintarSinMover(pintarTodo);
+    toast("Ficha borrada");
+    pedirActualizacion(true);
+  } catch (e) { toast(e.message); }
+}
+let arrastre = null, clicAnulado = false;
+function quitarArrastre() {
+  if (!arrastre) return;
+  clearTimeout(arrastre.temporizador);
+  cancelAnimationFrame(arrastre.bucle);
+  arrastre.fantasma?.remove();
+  arrastre.papelera?.remove();
+  arrastre.tarjeta.classList.remove("cogida");
+  $(".kanban")?.classList.remove("arrastrando");
+  $$(".columna.destino").forEach((c) => c.classList.remove("destino"));
+  arrastre = null;
+}
+function destinoEn(x, y) {
+  const p = arrastre?.papelera?.getBoundingClientRect();
+  if (p && x >= p.left - 12 && x <= p.right + 12 && y >= p.top - 12 && y <= p.bottom + 12) return { papelera: true, columna: null };
+  const col = $$(".kanban .columna").find((c) => { const r = c.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });
+  const k = $(".kanban")?.getBoundingClientRect();
+  return { papelera: false, columna: col && k && x >= k.left && x <= k.right ? col : null };
+}
+function empezarArrastre() {
+  const a = arrastre;
+  a.activo = true;
+  navigator.vibrate?.(15);
+  const r = a.tarjeta.getBoundingClientRect();
+  a.dx = a.x - r.left; a.dy = a.y - r.top;
+  a.fantasma = a.tarjeta.cloneNode(true);
+  a.fantasma.classList.add("fantasma");
+  a.fantasma.removeAttribute("data-id");
+  Object.assign(a.fantasma.style, { width: r.width + "px", left: r.left + "px", top: r.top + "px" });
+  document.body.append(a.fantasma);
+  a.tarjeta.classList.add("cogida");
+  $(".kanban")?.classList.add("arrastrando");
+  a.papelera = document.createElement("div");
+  a.papelera.className = "papelera";
+  a.papelera.textContent = "🗑 Suelta aquí para borrar";
+  document.body.append(a.papelera);
+  // Desplaza el tablero y la página cuando la ficha se acerca a un borde
+  const paso = () => {
+    if (!arrastre?.activo) return;
+    const k = $(".kanban"), m = 48;
+    if (k) { const kr = k.getBoundingClientRect(); if (a.x > kr.right - m) k.scrollLeft += 12; else if (a.x < kr.left + m) k.scrollLeft -= 12; }
+    if (a.y < 70) window.scrollBy(0, -10); else if (a.y > innerHeight - 140) window.scrollBy(0, 10);
+    a.bucle = requestAnimationFrame(paso);
+  };
+  a.bucle = requestAnimationFrame(paso);
+}
+$("#crm-cuerpo").addEventListener("pointerdown", (e) => {
+  const t = e.target.closest(".kanban .tarjeta");
+  if (!t || e.button > 0) return;
+  quitarArrastre();
+  arrastre = { tarjeta: t, id: t.dataset.id, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, activo: false, raton: e.pointerType === "mouse" };
+  // Con el dedo: mantener pulsado 350 ms (si no, se desplaza el tablero). Con ratón: arrastrar directamente.
+  if (!arrastre.raton) arrastre.temporizador = setTimeout(() => arrastre && empezarArrastre(), 350);
+});
+document.addEventListener("pointermove", (e) => {
+  const a = arrastre; if (!a) return;
+  a.x = e.clientX; a.y = e.clientY;
+  const lejos = Math.hypot(a.x - a.x0, a.y - a.y0) > 8;
+  if (!a.activo) {
+    if (lejos && a.raton) empezarArrastre();
+    else if (lejos) { quitarArrastre(); return; } // el dedo se movió antes de tiempo: es un desplazamiento normal
+    else return;
+  }
+  a.fantasma.style.left = a.x - a.dx + "px";
+  a.fantasma.style.top = a.y - a.dy + "px";
+  const d = destinoEn(a.x, a.y);
+  a.papelera.classList.toggle("destino", d.papelera);
+  $$(".kanban .columna").forEach((c) => c.classList.toggle("destino", c === d.columna && !d.papelera));
+});
+document.addEventListener("touchmove", (e) => { if (arrastre?.activo) e.preventDefault(); }, { passive: false });
+document.addEventListener("contextmenu", (e) => { if (arrastre) e.preventDefault(); });
+document.addEventListener("pointerup", (e) => {
+  const a = arrastre; if (!a) return;
+  if (!a.activo) { quitarArrastre(); return; }
+  const d = destinoEn(e.clientX, e.clientY);
+  const id = a.id;
+  quitarArrastre();
+  clicAnulado = true; setTimeout(() => { clicAnulado = false; }, 400);
+  if (d.papelera) borrarLead(id);
+  else if (d.columna) moverLead(id, d.columna.dataset.estado);
+});
+document.addEventListener("pointercancel", () => { if (!arrastre?.activo) quitarArrastre(); });
 $("#buscar").addEventListener("input", pintarCrm);
 $("#filtro-estado").innerHTML += ESTADOS.map((e) => `<option>${esc(e)}</option>`).join("");
 $("#filtro-estado").addEventListener("change", pintarCrm);
@@ -700,6 +844,7 @@ $("#buscar-chat").addEventListener("input", pintarChats);
 
 // ---------- Ficha ----------
 document.addEventListener("click", (e) => {
+  if (clicAnulado) { clicAnulado = false; return; }
   const t = e.target.closest("[data-id]");
   if (t && !t.closest("#ficha")) abrirFicha(t.dataset.id);
 });
@@ -797,6 +942,8 @@ function abrirFicha(id) {
       <select id="f-estado">${(ESTADOS.includes(l.estado) ? ESTADOS : [l.estado, ...ESTADOS]).map((e) => `<option ${e === l.estado ? "selected" : ""}>${esc(e)}</option>`).join("")}</select>
       <label class="check"><input type="checkbox" id="f-derivado" ${l.derivado_a_javi ? "checked" : ""}> Pendiente de que le escriba yo</label>
     </div>
+    ${l.estado === "En seguimiento" ? `<div class="grupo"><span class="label">Seguimiento como cliente</span>
+      <p style="margin:0;font-size:.88rem">${esc(NOTA_SEGUIMIENTO)}</p>${chipSocio(l)}</div>` : ""}
     <div class="grupo"><span class="label">Seguimiento WhatsApp</span>
       ${l.aviso_wa ? `<p class="chip">⚠️ ${esc(l.aviso_wa)}</p>` : ""}
       <label class="check"><input type="checkbox" id="f-wa" ${l.seguimiento_wa ? "checked" : ""}> Activar seguimiento automático</label>
@@ -812,7 +959,8 @@ function abrirFicha(id) {
       <div id="resumen">${l.resumen ? `<div class="resumen">${esc(l.resumen)}</div><div class="muted" style="font-size:.75rem;margin-top:4px">${esc(hace(l.resumen_en))}</div>` : `<div class="muted" style="font-size:.88rem">${l.mensajes ? "Aún sin resumen." : "No ha escrito en el chat."}</div>`}</div>
       ${l.mensajes ? `<div class="botones"><button class="btn ghost small" id="resumir">${l.resumen ? "Actualizar resumen" : "Resumir con Claude"}</button><button class="btn ghost small" id="ver-chat">Ver chat completo (${esc(l.mensajes)})</button></div>` : ""}
       <div id="chat" class="burbujas"></div>
-    </div>`;
+    </div>
+    <div class="grupo"><div class="botones"><button class="btn peligro small" id="borrar-ficha">Borrar ficha</button></div></div>`;
   document.body.classList.add("abierta");
   $("#ficha").scrollTop = 0;
   $("#cerrar").onclick = cerrarFicha;
@@ -820,6 +968,7 @@ function abrirFicha(id) {
   const r = $("#resumir"); if (r) r.onclick = () => resumir(l, r);
   const v = $("#ver-chat"); if (v) v.onclick = () => verChat(l).catch((e) => toast(e.message));
   const ap = $("#abrir-pago"); if (ap) ap.onclick = () => abrirPago(l, wa);
+  $("#borrar-ficha").onclick = () => borrarLead(l.id);
 }
 // ---------- Enlace de pago creado por Javi (queda registrado igual que el del asistente) ----------
 let opcionesPago = null;
