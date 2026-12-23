@@ -1,7 +1,50 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-<title>Wonkru Training Box</title>
-<meta name="description" content="Wonkru Training Box: cross training, fuerza, weightlifting, hybrid y movilidad en Utebo, Zaragoza.">
+<title>Gimnasio y cross training en Utebo | Wonkru Training Box</title>
+<meta name="description" content="Entrenamiento funcional y cross training en Utebo. Clases en grupo de una hora y acceso libre 24/7 con tarifa ilimitada. Pide tu clase de prueba.">
+<link rel="canonical" href="https://wonkrutrainingbox.es/">
 <link rel="icon" href="cat-badge.webp" type="image/webp">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="Wonkru Training Box">
+<meta property="og:title" content="Gimnasio y cross training en Utebo | Wonkru Training Box">
+<meta property="og:description" content="Entrenamiento funcional y cross training en Utebo. Clases en grupo de una hora y acceso libre 24/7 con tarifa ilimitada.">
+<meta property="og:url" content="https://wonkrutrainingbox.es/">
+<meta property="og:image" content="https://wonkrutrainingbox.es/img/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Foto de grupo de la comunidad de Wonkru Training Box en la sala del box">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gimnasio y cross training en Utebo | Wonkru Training Box">
+<meta name="twitter:description" content="Entrenamiento funcional y cross training en Utebo. Clases en grupo de una hora y acceso libre 24/7 con tarifa ilimitada.">
+<meta name="twitter:image" content="https://wonkrutrainingbox.es/img/compartir.jpg">
+<meta name="twitter:image:alt" content="Foto de grupo de la comunidad de Wonkru Training Box en la sala del box">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ExerciseGym",
+  "@id": "https://wonkrutrainingbox.es/#negocio",
+  "name": "Wonkru Training Box",
+  "url": "https://wonkrutrainingbox.es/",
+  "description": "Box de cross training y entrenamiento funcional en Utebo (Zaragoza): clases en grupo de una hora para todos los niveles, preparación física para oposiciones y acceso 24/7 a la zona libre para socios con tarifa ilimitada.",
+  "telephone": "+34747017105",
+  "image": "https://wonkrutrainingbox.es/img/compartir.jpg",
+  "logo": "https://wonkrutrainingbox.es/cat-badge.webp",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Calle Dinamarca 74, nave 5",
+    "postalCode": "50180",
+    "addressLocality": "Utebo",
+    "addressRegion": "Zaragoza",
+    "addressCountry": "ES"
+  },
+  "hasMap": "https://maps.app.goo.gl/227RahWFnZhfprzx5",
+  "areaServed": ["Utebo", "Zaragoza"],
+  "sameAs": [
+    "https://www.instagram.com/wonkrutrainingbox/",
+    "https://www.facebook.com/WonkruTrainingBox"
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -36,6 +79,8 @@ a{color:inherit}
 section{padding-block:clamp(64px,9vw,112px)}
 .sec-head{display:grid;gap:14px;margin-bottom:44px;max-width:60ch}
 .sec-head p{color:var(--muted);font-size:1.05rem}
+.ancla{display:block;height:0}
+section[id],.ancla,.faq-group{scroll-margin-top:76px}
 .rule{height:2px;background:var(--goggle);border:0;margin:0}
 
 /* fondo: hojas en las esquinas y el gato grande en el centro, fijo detrás de todo */
@@ -62,6 +107,7 @@ header.top .btn{padding:.6em 1.15em;font-size:.88rem}
 
 .hero{overflow:hidden;overflow:clip;padding-block:clamp(40px,6vw,80px) clamp(48px,7vw,96px)}
 .hero .wrap{display:grid;grid-template-columns:1.15fr 1fr;gap:40px;align-items:center}
+.hero h1 .h1-tag{display:block;margin-bottom:18px;font-weight:400;font-stretch:normal;line-height:1.4;text-wrap:wrap}
 .hero h1 em{font-style:normal;background:var(--goggle);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .lede{font-size:1.15rem;color:#cfccc4;max-width:48ch;margin-top:22px}
 .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
@@ -183,6 +229,7 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:"";position:absolute;right:6px;top:50%;width:9px;height:9px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
 details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
 details p{padding:0 0 20px;color:var(--muted);max-width:66ch}
+details p a{color:var(--sage);text-underline-offset:3px}
 @media (max-width:860px){.faq-grid{grid-template-columns:1fr}.cats{position:static;display:flex;flex-wrap:wrap;gap:8px 20px}}
 
 #donde .wrap{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
@@ -193,6 +240,8 @@ details p{padding:0 0 20px;color:var(--muted);max-width:66ch}
 .card .val{font-weight:600}
 .card .val small{display:block;font-weight:400;color:var(--muted);font-size:.92rem}
 .card .val a{text-decoration-color:var(--sage);text-underline-offset:4px}
+.card .val .como-llegar{display:inline-block;margin-top:8px;font-weight:600;color:var(--sage)}
+.tel a{text-decoration:none}
 .tel{font-family:var(--display);font-stretch:112%;font-size:1.35rem;letter-spacing:.03em;user-select:all;font-variant-numeric:tabular-nums}
 @media (max-width:860px){#donde .wrap{grid-template-columns:1fr}}
 @media (max-width:420px){.card .row{grid-template-columns:1fr;gap:2px}}
@@ -226,11 +275,10 @@ footer a:hover{color:var(--sage)}
 </div></header>
 
 <main id="inicio">
-<section class="hero"><div class="wrap">
+<section class="hero"><span id="nosotros" class="ancla" aria-hidden="true"></span><div class="wrap">
   <div>
-    <span class="label">Cross training · Utebo, Zaragoza</span>
-    <h1 style="margin-top:18px">Entrena en grupo.<br>Hazte más fuerte<br><em>que el vinagre.</em></h1>
-    <p class="lede">Clases dirigidas de cross training, fuerza, weightlifting, hybrid y movilidad, con programación pensada semana a semana. Empiezas a tu nivel; los coaches se encargan del resto.</p>
+    <h1><span class="label h1-tag">Cross training en Utebo, Zaragoza</span>Entrena en grupo.<br>Hazte más fuerte<br><em>que el vinagre.</em></h1>
+    <p class="lede">En Wonkru Training Box entrenas en grupo en Utebo. Combinamos fuerza, resistencia y movilidad en clases de una hora. El entrenador adapta los ejercicios y los pesos a tu nivel desde el primer día.</p>
     <div class="ctas"><a class="btn" href="#donde">Pide tu clase de prueba</a><a class="btn ghost" href="#horario">Ver horario</a></div>
   </div>
   <figure class="poster"><img src="logo-negro.webp" width="720" height="1026" alt="Logo de Wonkru Box: gato con gorro de pescador y gafas de colores, con el lema Stronger than vinegar"></figure>
@@ -244,11 +292,11 @@ footer a:hover{color:var(--sage)}
   <div class="it"><b>Acceso 24/7</b><span>open box con la tarifa ilimitada</span></div>
 </div></div>
 
-<section id="horario"><div class="wrap">
+<section id="horario"><span id="horarios" class="ancla" aria-hidden="true"></span><div class="wrap">
   <div class="sec-head">
     <span class="label">Horario semanal</span>
     <h2>Horario de clases</h2>
-    <p>Todas las clases duran una hora. Cuando ves "Open box", la zona libre está disponible a la vez que la clase para entrenar por tu cuenta.</p>
+    <p>Todas las clases duran una hora. Cuando ves "Open box", la zona libre está disponible a la vez que la clase para entrenar por tu cuenta. Fuera de este horario, la zona libre es solo para socios con tarifa ilimitada, que tienen acceso 24/7.</p>
   </div>
   <div class="days" id="days" role="group" aria-label="Elige día"></div>
   <div class="daylist" id="daylist"></div>
@@ -279,7 +327,7 @@ footer a:hover{color:var(--sage)}
 <section id="oposiciones"><div class="wrap">
   <div class="sec-head">
     <span class="label">Programa especial</span>
-    <h2>Entrenamiento con un objetivo concreto</h2>
+    <h2>Preparación física para oposiciones en Utebo (Zaragoza)</h2>
     <p>Además de las clases del horario, preparamos las pruebas físicas de oposiciones con un plan pensado para tu convocatoria.</p>
   </div>
   <div class="progs single">
@@ -288,7 +336,7 @@ footer a:hover{color:var(--sage)}
       <div class="in">
         <span class="tag">Oposiciones</span>
         <div class="bodies" aria-label="Cuerpos que preparamos"><span>Bombero</span><span>Guardia Civil</span><span>Policía Local</span><span>Policía Nacional</span><span>Ejército</span></div>
-        <h3>Preparación física para oposiciones</h3>
+        <h3>Un plan pensado para tu convocatoria</h3>
         <p>Preparamos las pruebas físicas de bombero, Guardia Civil, Policía Local, Policía Nacional y Ejército. Planificamos el entrenamiento según las pruebas y las marcas de tu convocatoria para que llegues al examen en tu mejor momento.</p>
         <ul>
           <li>Plan basado en las pruebas de tu convocatoria</li>
@@ -301,7 +349,7 @@ footer a:hover{color:var(--sage)}
   </div>
 </div></section>
 
-<section id="nutricion"><div class="wrap nutri">
+<section id="nutricion"><span id="adicionales" class="ancla" aria-hidden="true"></span><div class="wrap nutri">
   <figure><img src="img/nutricion.webp" alt="Consulta de nutrición: la nutricionista toma notas mientras habla con una clienta" loading="lazy"></figure>
   <div class="nutri-text">
     <span class="label">Nutrición · Mery Real Fit</span>
@@ -322,11 +370,12 @@ footer a:hover{color:var(--sage)}
   </div>
 </div></section>
 
-<section id="box"><div class="wrap">
+<section id="box"><span id="instalaciones" class="ancla" aria-hidden="true"></span><div class="wrap">
   <div class="sec-head">
     <span class="label">El box</span>
     <h2>Instalaciones nuevas en Utebo</h2>
     <p>Una nave amplia y luminosa, con material de sobra, vestuarios completos y zonas para descansar. Además somos centro cardioprotegido, con desfibrilador y equipo formado para usarlo.</p>
+    <p><strong>Open Box 24/7:</strong> las clases siguen el horario del box. Además, los socios con tarifa ilimitada tienen acceso 24/7 a la zona libre para entrenar por su cuenta con el material del box.</p>
   </div>
   <div class="mosaic">
     <figure class="big"><img src="img/sala-aerea.webp" alt="Vista desde arriba de la sala de entreno de Wonkru con el rótulo WONKRU y los racks" loading="lazy" style="object-position:50% 40%"><figcaption>Sala de entreno</figcaption></figure>
@@ -335,7 +384,7 @@ footer a:hover{color:var(--sage)}
     <figure class="wide"><img src="img/sala-fondo.webp" alt="Fondo de la sala con balones medicinales, cajones y sacos" loading="lazy" style="object-position:50% 50%"></figure>
   </div>
   <div class="zones">
-    <figure class="zone"><img src="img/material.webp" alt="Discos, kettlebells, mancuernas y barras junto a los racks" loading="lazy" style="object-position:50% 60%"><figcaption><h3>Zona open y material</h3><p>Barras, discos, kettlebells y mancuernas para entrenar por tu cuenta a cualquier hora con el sistema de acceso 24/7.</p></figcaption></figure>
+    <figure class="zone"><img src="img/material.webp" alt="Discos, kettlebells, mancuernas y barras junto a los racks" loading="lazy" style="object-position:50% 60%"><figcaption><h3>Zona open y material</h3><p>Barras, discos, kettlebells y mancuernas para entrenar por tu cuenta. Con la tarifa ilimitada, acceso 24/7 a esta zona.</p></figcaption></figure>
     <figure class="zone"><img src="img/vestuario.webp" alt="Vestuario con lavabos hechos con bidones negros y espejos redondos" loading="lazy" style="object-position:50% 45%"><figcaption><h3>Vestuarios</h3><p>Dos vestuarios amplios con lavabos, bancos y zona de cambio.</p></figcaption></figure>
     <figure class="zone"><img src="img/duchas.webp" alt="Duchas con separadores y cortinas" loading="lazy" style="object-position:50% 45%"><figcaption><h3>Duchas</h3><p>Duchas en cada vestuario para salir del box listo para seguir con tu día.</p></figcaption></figure>
     <figure class="zone"><img src="img/zona-alta.webp" alt="Zona superior con mesas altas y taburetes asomada a la sala" loading="lazy" style="object-position:50% 55%"><figcaption><h3>Zona alta</h3><p>Una planta superior con mesas y taburetes para descansar, charlar y ver los entrenos desde arriba.</p></figcaption></figure>
@@ -344,7 +393,7 @@ footer a:hover{color:var(--sage)}
   </div>
 </div></section>
 
-<section class="crew" aria-label="Comunidad Wonkru">
+<section class="crew" aria-label="Comunidad Wonkru"><span id="equipo" class="ancla" aria-hidden="true"></span>
   <img src="img/comunidad.webp" alt="Foto de grupo de la comunidad de Wonkru celebrando en el box" loading="lazy">
   <div class="cap"><div class="wrap">
     <span class="label">La comunidad</span>
@@ -393,7 +442,7 @@ footer a:hover{color:var(--sage)}
       </div>
       <div class="faq-group" id="f-box"><h3>El box</h3>
         <details><summary>¿Puedo entrenar fuera del horario de clases?</summary><p>Sí. Con la tarifa ilimitada tienes acceso 24/7 a la zona open, cualquier día a cualquier hora.</p></details>
-        <details><summary>¿Dónde estáis?</summary><p>En la Calle Dinamarca 74, nave 5, en el Polígono La Casaza de Utebo, frente a la gasolinera Bonarea.</p></details>
+        <details><summary>¿Dónde estáis?</summary><p>En Calle Dinamarca 74, nave 5, 50180 Utebo, Zaragoza. Está en el Polígono La Casaza, frente a la gasolinera Bonarea. <a href="https://maps.app.goo.gl/227RahWFnZhfprzx5" target="_blank" rel="noopener">Cómo llegar</a></p></details>
         <details><summary>¿Hay duchas y vestuarios?</summary><p>Sí, dos vestuarios con duchas, lavabos y zona de cambio.</p></details>
         <details><summary>¿Puedo venir con mis hijos?</summary><p>Tenemos una kids zone con juegos para que los peques se entretengan mientras entrenas. Pregúntanos y te contamos cómo funciona.</p></details>
         <details><summary>¿Es un centro seguro?</summary><p>Wonkru es centro cardioprotegido: tenemos desfibrilador y formación para usarlo.</p></details>
@@ -413,10 +462,10 @@ footer a:hover{color:var(--sage)}
     </div>
   </div>
   <div class="card">
-    <div class="row"><span class="label">Dirección</span><span class="val"><a href="https://www.google.com/maps/search/?api=1&amp;query=Calle+Dinamarca+74+Poligono+La+Casaza+Utebo" target="_blank" rel="noopener">Calle Dinamarca 74, nave 5</a><small>Polígono La Casaza, Utebo (Zaragoza) · frente a la gasolinera Bonarea</small></span></div>
-    <div class="row"><span class="label">Teléfono</span><span class="val tel">747 017 105</span></div>
-    <div class="row"><span class="label">Clases</span><span class="val">Lunes a viernes, mañana y tarde<small>Sábado: Hero WOD a las 11:00</small></span></div>
-    <div class="row"><span class="label">Acceso</span><span class="val">24 h · 7 días (tarifa ilimitada)</span></div>
+    <div class="row"><span class="label">Dirección</span><span class="val">Calle Dinamarca 74, nave 5, 50180 Utebo, Zaragoza<small>Polígono La Casaza · frente a la gasolinera Bonarea</small><a class="como-llegar" href="https://maps.app.goo.gl/227RahWFnZhfprzx5" target="_blank" rel="noopener">Cómo llegar</a></span></div>
+    <div class="row"><span class="label">Teléfono</span><span class="val tel"><a href="tel:+34747017105">747 017 105</a></span></div>
+    <div class="row"><span class="label">Clases</span><span class="val">Lunes a viernes, mañana y tarde<small>Sábado: Hero WOD a las 11:00 · <a href="#horario">ver horario</a></small></span></div>
+    <div class="row"><span class="label">Open Box</span><span class="val">Zona libre 24 h, 7 días<small>Solo socios con tarifa ilimitada</small></span></div>
   </div>
 </div></section>
 </main>
@@ -427,9 +476,9 @@ footer a:hover{color:var(--sage)}
     <div><span class="brand"><img src="cat-badge.webp" width="240" height="240" alt=""><span><b>WONKRU</b><small>TRAINING BOX</small></span></span><p class="slogan">Stronger than vinegar</p></div>
     <div><h4>Entrenar</h4><ul><li><a href="#horario">Horario</a></li><li><a href="#clases">Clases</a></li><li><a href="#oposiciones">Oposiciones</a></li><li><a href="#nutricion">Nutrición</a></li></ul></div>
     <div><h4>El box</h4><ul><li><a href="#box">Instalaciones</a></li><li><a href="#primera">Primera vez</a></li><li><a href="#dudas">Preguntas frecuentes</a></li></ul></div>
-    <div><h4>Contacto</h4><ul><li>747 017 105</li><li><a href="https://wa.me/34747017105" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="https://www.instagram.com/wonkrutrainingbox/" target="_blank" rel="noopener">Instagram</a></li></ul></div>
+    <div><h4>Contacto</h4><ul><li><a href="tel:+34747017105">747 017 105</a></li><li><a href="https://wa.me/34747017105" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="https://www.instagram.com/wonkrutrainingbox/" target="_blank" rel="noopener">Instagram</a></li></ul></div>
   </div>
-  <div class="legal"><span>© 2026 Wonkru Training Box · Calle Dinamarca 74, nave 5, Utebo</span><a href="aviso-legal.html">Aviso legal</a><a href="privacidad.html">Privacidad</a><a href="cookies.html">Cookies</a></div>
+  <div class="legal"><span>© 2026 Wonkru Training Box · Calle Dinamarca 74, nave 5, 50180 Utebo, Zaragoza (Polígono La Casaza) · <a href="https://maps.app.goo.gl/227RahWFnZhfprzx5" target="_blank" rel="noopener">Cómo llegar</a></span><a href="aviso-legal.html">Aviso legal</a><a href="privacidad.html">Privacidad</a><a href="cookies.html">Cookies</a></div>
 </div></footer>
 
 <a class="wa-float" href="https://wa.me/34747017105" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
