@@ -1,0 +1,41 @@
+---
+interface Props {
+  clase: {
+    nombre: string;
+    descripcion: string;
+    paraQuien: string;
+    duracion: string;
+    nivel: string;
+    plazas: string;
+  };
+}
+const { clase } = Astro.props;
+const valor = (v: string) => (v.includes("[PENDIENTE]") ? { texto: v, pendiente: true } : { texto: v, pendiente: false });
+const ficha = [
+  ["Duración", valor(clase.duracion)],
+  ["Nivel", valor(clase.nivel)],
+  ["Plazas", valor(clase.plazas)],
+] as const;
+---
+<p class="detalle-desc">{clase.descripcion}</p>
+<h3 class="detalle-sub">Para quién</h3>
+<p>{clase.paraQuien}</p>
+<dl class="detalle-ficha">
+  {ficha.map(([k, v]) => (
+    <div>
+      <dt>{k}</dt>
+      <dd class:list={{ pendiente: v.pendiente }}>{v.texto}</dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  .detalle-desc { font-size: 17px; color: var(--crema); }
+  .detalle-sub { margin-top: 20px; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cemento); font-weight: 600; }
+  p { color: var(--cemento-claro); margin-top: 6px; }
+  .detalle-ficha { margin-top: 22px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--linea); border: 1px solid var(--linea); border-radius: 12px; overflow: hidden; }
+  .detalle-ficha div { background: var(--cafe); padding: 12px; }
+  dt { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cemento); }
+  dd { font-family: var(--titulos); font-weight: 700; font-size: 20px; line-height: 1.2; margin-top: 2px; }
+  dd.pendiente { font-family: var(--texto); font-size: 13px; font-weight: 600; color: var(--cobre-claro); }
+</style>

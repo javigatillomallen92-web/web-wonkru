@@ -1,0 +1,47 @@
+---
+import Base from "../../layouts/Base.astro";
+import ClaseDetalle from "../../components/ClaseDetalle.astro";
+import clases from "../../data/clases.json";
+import negocio from "../../data/negocio.json";
+
+export function getStaticPaths() {
+  return clases.map((clase) => ({ params: { slug: clase.slug }, props: { clase } }));
+}
+
+const { clase } = Astro.props;
+const wa = `https://wa.me/${negocio.whatsapp}?text=${encodeURIComponent(negocio.mensajePrueba)}`;
+---
+<Base
+  title={`${clase.nombre} en Utebo · Wonkru Training Box`}
+  description={`${clase.nombre} en Wonkru Training Box, tu box de cross training en Utebo (Zaragoza). ${clase.resumen}`}
+  path={`/clases/${clase.slug}/`}
+>
+  <article class="seccion clase" style={`--c: ${clase.color}`}>
+    <p class="antetitulo"><a href="/#clases">Clases</a></p>
+    <h1 class="titulo">{clase.nombre}</h1>
+    <div class="clase-cuerpo">
+      <ClaseDetalle clase={clase} />
+      <div class="botones">
+        <a class="boton boton-principal" href={wa} rel="noopener">Reserva tu clase de prueba</a>
+        <a class="boton boton-secundario" href="/#horario">Ver horario</a>
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .clase { min-height: 70svh; }
+  .antetitulo a { text-decoration: none; }
+  .antetitulo a:hover { color: var(--crema); }
+  .titulo { border-bottom: 3px solid var(--c); padding-bottom: 12px; display: inline-block; }
+  .clase-cuerpo {
+    margin-top: 28px;
+    max-width: 640px;
+    padding: 24px 22px;
+    border-radius: 18px;
+    background: var(--tarjeta);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  }
+</style>
