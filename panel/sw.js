@@ -49,10 +49,22 @@ self.addEventListener("fetch", (e) => {
   })());
 });
 
+self.addEventListener("push", (e) => {
+  let aviso = {};
+  try { aviso = e.data?.json() ?? {}; } catch {}
+  e.waitUntil(self.registration.showNotification(aviso.title || "Wonkru CRM", {
+    icon: "/panel/iconos/icono-192.png",
+    body: aviso.body || "Tienes un mensaje nuevo.",
+    tag: aviso.tag || "wonkru-crm",
+    renotify: true,
+    data: aviso.vista || "chats",
+  }));
+});
+
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   e.waitUntil((async () => {
-    const url = new URL("/panel/" + (e.notification.data === "seguimiento" ? "#seguimiento" : "#inicio"), self.location.origin);
+    const url = new URL("/panel/" + (["seguimiento", "chats"].includes(e.notification.data) ? "#" + e.notification.data : "#inicio"), self.location.origin);
     const ventanas = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     const panel = ventanas.find((cliente) => new URL(cliente.url).pathname.startsWith("/panel/"));
     if (panel) {

@@ -307,6 +307,7 @@ const SUPABASE = "https://breumhvhsutmfhtyroma.supabase.co";
 const ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJyZXVtaHZoc3V0bWZodHlyb21hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzI1ODQsImV4cCI6MjExMTU0ODU4NH0.COLT_sc8jHI0TfKhlc02orlYjJY6A-pRf-fUF15M71g";
 const FUNCION = SUPABASE + "/functions/v1/panel-crm";
 const FUNCION_SOCIOS = SUPABASE + "/functions/v1/agente-socios";
+const FUNCION_AVISOS = SUPABASE + "/functions/v1/avisos-crm";
 const CLAVE_SESION = "wonkru-panel-sesion";
 // Sin valoración ni reserva de 30 €: ya no existen los estados «Cita propuesta» ni «Reserva pagada».
 // «En seguimiento»: ha empezado el Pack En Forma; el agente de socios le hace el seguimiento por WhatsApp.
@@ -441,6 +442,7 @@ $("#form-login").addEventListener("submit", async (e) => {
 });
 $("#btn-salir").addEventListener("click", async () => {
   try { await fetch(`${SUPABASE}/auth/v1/logout`, { method: "POST", headers: { apikey: ANON, authorization: "Bearer " + sesion?.token } }); } catch {}
+  quitarAvisos();
   salir();
 });
 
@@ -478,6 +480,7 @@ async function arrancar() {
   $("#fecha-hoy").textContent = fmt(new Date(), { weekday: "long", day: "numeric", month: "long" });
   irA(vista);
   pedirActualizacion(true);
+  activarPush(false).catch(() => {}); // si ya dio permiso en este dispositivo
 }
 $("#btn-recargar").addEventListener("click", () => pedirActualizacion(true, true));
 $("#ver-pruebas").addEventListener("change", (e) => {
@@ -1256,7 +1259,7 @@ const modoApp = matchMedia("(display-mode: standalone)");
 const ua = navigator.userAgent;
 const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 const safariMac = /Macintosh.*Version\/.*Safari/.test(ua) && !ios;
-let instalacion = null, instalada = false, registro = null;
+let instalacion = null, instalada = false, registro = null, pushActivo = false;
 const permiteAvisos = () => registro && "Notification" in window && Notification.permission === "granted";
 function pintarInstalacion() {
   const visible = !instalada && !modoApp.matches && !navigator.standalone && (instalacion || ios || safariMac);
@@ -1290,21 +1293,39 @@ function pintarAvisos() {
   const b = $("#btn-avisos");
   b.hidden = !registro || !("Notification" in window);
   if (b.hidden) return;
-  b.textContent = permiteAvisos() ? "Avisos activos" : "Activar avisos";
-  b.disabled = !!permiteAvisos();
+  b.textContent = pushActivo ? "Avisos activos" : "Activar avisos";
+  b.disabled = pushActivo;
+}
+// Con la suscripción, el servidor avisa aunque el CRM esté cerrado.
+async function activarPush(probar) {
+  if (!permiteAvisos() || !registro.pushManager || !sesion) return;
+  const { clave } = await api("clave", {}, FUNCION_AVISOS);
+  const bytes = Uint8Array.from(atob(clave.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+  let suscripcion = await registro.pushManager.getSubscription();
+  const actual = suscripcion?.options?.applicationServerKey;
+  if (actual && String(new Uint8Array(actual)) !== String(bytes)) { await suscripcion.unsubscribe(); suscripcion = null; }
+  suscripcion ||= await registro.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
+  await api("suscribir", { suscripcion: suscripcion.toJSON(), probar }, FUNCION_AVISOS);
+  pushActivo = true;
+  pintarAvisos();
+}
+// Al salir, este dispositivo deja de recibir avisos.
+function quitarAvisos() {
+  pushActivo = false;
+  registro?.pushManager?.getSubscription().then((s) => s?.unsubscribe()).catch(() => {});
 }
 $("#btn-avisos").addEventListener("click", async () => {
   try {
     const permiso = await Notification.requestPermission();
-    pintarAvisos();
     if (permiso === "denied") toast("Puedes permitir los avisos en los ajustes del navegador.");
+    else if (permiso === "granted") await activarPush(true);
   } catch { toast("No se han podido activar los avisos"); }
 });
 function avisarEnDispositivo(titulo, zona, id) {
-  if (!permiteAvisos()) return;
+  if (!permiteAvisos() || pushActivo) return; // con los avisos activos, los manda el servidor
   registro.showNotification(titulo, {
     icon: "/panel/iconos/icono-192.png",
-    body: zona === "seguimiento" ? "Abre Wonkru CRM para leer la respuesta." : "Abre Wonkru CRM para ver la ficha.",
+    body: zona === "seguimiento" ? "Abre Wonkru CRM para leer la respuesta." : zona === "chats" ? "Abre Wonkru CRM para leer el mensaje." : "Abre Wonkru CRM para ver la ficha.",
     tag: zona + "-" + id,
     data: zona,
   }).catch(() => {});
@@ -1355,7 +1376,10 @@ async function cargarClientes(version, novedades, anterior) {
       const recibidos = previo
         ? mensajes.filter((m, i) => +new Date(m.creado) > +new Date(previo) || i >= mensajes.length - aumento)
         : mensajes.slice(-1);
-      if (recibidos.some((m) => m.rol === "user")) chatsNuevos.add(l.sesion);
+      if (recibidos.some((m) => m.rol === "user")) {
+        chatsNuevos.add(l.sesion);
+        if (antiguos.has(String(l.id))) avisarEnDispositivo((l.nombre || "Un cliente") + " ha escrito", "chats", l.sesion);
+      }
     }));
   }
   if (version !== versionDatos) return;
@@ -1471,7 +1495,7 @@ pintarInstalacion();
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/panel/sw.js", { scope: "/panel/" })
     .then(() => navigator.serviceWorker.ready)
-    .then((r) => { registro = r; pintarAvisos(); })
+    .then((r) => { registro = r; pintarAvisos(); return activarPush(false); })
     .catch(() => {});
 }
 function abrirDesdeUrl() {
