@@ -1,0 +1,128 @@
+/* ============================================================
+   Botones de vidrio en capas, con los mismos valores que la app de Wonkru
+   (src/estilos/vidrio.css de wonkru-2). Un único estilo para todos los botones.
+   Solo cambia el aspecto: ni tamaños, ni márgenes, ni posiciones.
+   La densidad del tinte garantiza 4,5:1 aunque detrás haya blanco o negro puros.
+   ============================================================ */
+
+.btn, .daybtn, .wa-float, .cookies button, header.top {
+  --v-color: color-mix(in srgb, var(--surface-2, #1C1C1B) 62%, #000);
+  --v-densidad: 78%;
+  --v-luz: .15;
+  --v-borde: rgb(255 255 255 / .24);
+  --v-brillo: inset 0 1px 0 rgb(255 255 255 / .38), inset 0 -1px 0 rgb(0 0 0 / .18);
+  --v-sombra: 0 6px 16px rgb(0 0 0 / .38), 0 1px 3px rgb(0 0 0 / .3);
+}
+
+.btn, .btn.ghost, .daybtn, .daybtn[aria-pressed="true"], .wa-float, .cookies .si, .cookies .no {
+  color: var(--ink);
+  /* Capa 2 (luz de arriba abajo) sobre la capa 1 (tinte translúcido) */
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / var(--v-luz)), rgb(255 255 255 / .03) 60%, transparent),
+    color-mix(in srgb, var(--v-color) var(--v-densidad), transparent);
+  /* Capa 1: desenfoque. Valores escritos tal cual: Safari no admite variables en la versión -webkit- */
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+  backdrop-filter: blur(14px) saturate(170%);
+  /* Capas 3 y 4 */
+  border: 1px solid var(--v-borde);
+  box-shadow: var(--v-brillo), var(--v-sombra);
+  transition: transform .12s ease-out, box-shadow .12s ease-out, filter .2s;
+}
+
+/* Principal (reservar, contactar): vidrio con el verde salvia de la marca y letra oscura */
+.btn:not(.ghost), .daybtn[aria-pressed="true"], .cookies .si {
+  --v-color: color-mix(in srgb, var(--sage) 86%, #fff);
+  --v-densidad: 84%;
+  --v-luz: .34;
+  --v-borde: color-mix(in srgb, var(--sage) 45%, rgb(255 255 255 / .6));
+  --v-brillo: inset 0 1px 0 rgb(255 255 255 / .65), inset 0 -1px 0 rgb(0 0 0 / .16);
+  --v-sombra: 0 6px 18px color-mix(in srgb, var(--sage) 24%, transparent), 0 2px 6px rgb(0 0 0 / .4);
+  color: var(--sage-ink);
+}
+
+/* Botón flotante de WhatsApp: el mismo vidrio, tintado con su verde */
+.wa-float {
+  --v-color: color-mix(in srgb, #25D366 88%, #fff);
+  --v-densidad: 86%;
+  --v-luz: .32;
+  --v-borde: color-mix(in srgb, #25D366 45%, rgb(255 255 255 / .6));
+  --v-brillo: inset 0 1px 0 rgb(255 255 255 / .6), inset 0 -1px 0 rgb(0 0 0 / .16);
+  --v-sombra: 0 8px 24px rgb(0 0 0 / .45), 0 2px 6px rgb(0 0 0 / .35);
+  color: #0A0A0A;
+}
+
+/* Al pasar el ratón: un poco más de brillo y de sombra */
+@media (hover: hover) {
+  .btn:hover, .daybtn:hover, .wa-float:hover, .cookies button:hover {
+    filter: brightness(1.1);
+    color: var(--ink);
+    border-color: var(--v-borde);
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / var(--v-luz)), rgb(255 255 255 / .03) 60%, transparent),
+      color-mix(in srgb, var(--v-color) var(--v-densidad), transparent);
+    box-shadow: var(--v-brillo), var(--v-sombra), 0 10px 26px rgb(0 0 0 / .3);
+  }
+  .btn:not(.ghost):hover, .daybtn[aria-pressed="true"]:hover, .cookies .si:hover { color: var(--sage-ink); }
+  .wa-float:hover { color: #0A0A0A; }
+}
+
+/* Al pulsar se hunde */
+.btn:active, .daybtn:active, .wa-float:active, .cookies button:active {
+  transform: scale(.97);
+  --v-sombra: 0 1px 3px rgb(0 0 0 / .4);
+}
+
+/* Navegación con teclado: contorno bien visible, separado del vidrio */
+.btn:focus-visible, .daybtn:focus-visible, .wa-float:focus-visible, .cookies button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Menú superior fijo: el mismo vidrio neutro, más denso para que el texto del menú se lea encima de las fotos */
+header.top {
+  --v-densidad: 84%;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / .06), transparent),
+    color-mix(in srgb, var(--v-color) var(--v-densidad), transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+  backdrop-filter: blur(14px) saturate(170%);
+  border-bottom: 1px solid rgb(255 255 255 / .12);
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / .3), 0 6px 16px rgb(0 0 0 / .3);
+}
+/* El botón de dentro del menú ya tiene vidrio detrás: sin un segundo desenfoque */
+header.top .btn { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Sin desenfoque en el horario (muchos botones juntos), para que vaya fluido en el móvil */
+.daybtn { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Manchas de color muy suaves detrás de los botones principales, para que el vidrio tenga algo que difuminar */
+.hero, #donde {
+  background:
+    radial-gradient(60% 70% at 0% 100%, color-mix(in srgb, var(--sage) 14%, transparent), transparent 70%),
+    radial-gradient(50% 60% at 100% 0%, color-mix(in srgb, #17B2A2 12%, transparent), transparent 70%);
+}
+
+/* Navegadores sin desenfoque: tinte casi opaco */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .btn, .daybtn, .wa-float, .cookies button { --v-densidad: 94% !important; }
+  header.top { --v-densidad: 94% !important; }
+}
+/* Dispositivos con «Reducir transparencia»: tinte opaco y sin desenfoque */
+@media (prefers-reduced-transparency: reduce) {
+  .btn, .daybtn, .wa-float, .cookies button, header.top {
+    --v-densidad: 100% !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* «Reducir movimiento»: sin animaciones ni hundimiento */
+@media (prefers-reduced-motion: reduce) {
+  .btn, .daybtn, .wa-float, .cookies button { transition: none; }
+  .btn:active, .daybtn:active, .wa-float:active, .cookies button:active { transform: none; }
+}
+
+/* El botón de WhatsApp no tenía borde: el borde fino va dibujado por dentro para no cambiar su tamaño */
+.wa-float { border: 0; box-shadow: inset 0 0 0 1px var(--v-borde), var(--v-brillo), var(--v-sombra); }
+@media (hover: hover) {
+  .wa-float:hover { box-shadow: inset 0 0 0 1px var(--v-borde), var(--v-brillo), var(--v-sombra), 0 10px 26px rgb(0 0 0 / .3); }
+}
